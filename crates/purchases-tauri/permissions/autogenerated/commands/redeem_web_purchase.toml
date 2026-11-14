@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-redeem-web-purchase"
+description = "Enables the redeem_web_purchase command without any pre-configured scope."
+commands.allow = ["redeem_web_purchase"]
+
+[[permission]]
+identifier = "deny-redeem-web-purchase"
+description = "Denies the redeem_web_purchase command without any pre-configured scope."
+commands.deny = ["redeem_web_purchase"]

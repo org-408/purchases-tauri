@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-get-eligible-win-back-offers-for-package"
+description = "Enables the get_eligible_win_back_offers_for_package command without any pre-configured scope."
+commands.allow = ["get_eligible_win_back_offers_for_package"]
+
+[[permission]]
+identifier = "deny-get-eligible-win-back-offers-for-package"
+description = "Denies the get_eligible_win_back_offers_for_package command without any pre-configured scope."
+commands.deny = ["get_eligible_win_back_offers_for_package"]

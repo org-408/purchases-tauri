@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-resume-purchase-logic-purchase"
+description = "Enables the resume_purchase_logic_purchase command without any pre-configured scope."
+commands.allow = ["resume_purchase_logic_purchase"]
+
+[[permission]]
+identifier = "deny-resume-purchase-logic-purchase"
+description = "Denies the resume_purchase_logic_purchase command without any pre-configured scope."
+commands.deny = ["resume_purchase_logic_purchase"]

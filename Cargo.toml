@@ -1,0 +1,24 @@
+[workspace]
+resolver = "2"
+members = ["crates/purchases-tauri", "crates/purchases-tauri-ui"]
+exclude = ["examples/purchase-tester/src-tauri"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+license = "MIT"
+authors = ["org-408"]
+repository = "https://github.com/org-408/purchases-tauri"
+homepage = "https://github.com/org-408/purchases-tauri"
+keywords = ["tauri", "tauri-plugin", "revenuecat", "in-app-purchase", "subscriptions"]
+categories = ["api-bindings"]
+# Planned for crates.io, not published yet (docs/WORKFLOW.md §3)
+publish = false
+
+[workspace.dependencies]
+serde = "1"
+serde_json = "1"
+thiserror = "2"
+tauri = "2.12"
+tauri-plugin = { version = "2.7", features = ["build"] }

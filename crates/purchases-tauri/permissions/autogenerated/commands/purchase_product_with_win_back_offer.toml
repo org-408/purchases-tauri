@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-purchase-product-with-win-back-offer"
+description = "Enables the purchase_product_with_win_back_offer command without any pre-configured scope."
+commands.allow = ["purchase_product_with_win_back_offer"]
+
+[[permission]]
+identifier = "deny-purchase-product-with-win-back-offer"
+description = "Denies the purchase_product_with_win_back_offer command without any pre-configured scope."
+commands.deny = ["purchase_product_with_win_back_offer"]

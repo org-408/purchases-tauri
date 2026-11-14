@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-present-code-redemption-sheet"
+description = "Enables the present_code_redemption_sheet command without any pre-configured scope."
+commands.allow = ["present_code_redemption_sheet"]
+
+[[permission]]
+identifier = "deny-present-code-redemption-sheet"
+description = "Denies the present_code_redemption_sheet command without any pre-configured scope."
+commands.deny = ["present_code_redemption_sheet"]

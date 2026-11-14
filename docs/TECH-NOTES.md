@@ -1,0 +1,91 @@
+# TECH-NOTES
+
+移植で決めたこと・Capacitor 版と違う所・はまった所。設計の元は Fabloom の `docs/desktop/plans/T149-rc-on-tauri-mobile.md`（§3〜§5）。
+
+## 1. 何をどこから写したか
+
+| このリポジトリ                                                     | 元（RevenueCat/purchases-capacitor）                                                         | 写し方                                                                                                     |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `crates/purchases-tauri/guest-js/definitions.ts`                   | `src/definitions.ts`                                                                         | **そのまま**（1 字も変えない）                                                                             |
+| `crates/purchases-tauri/guest-js/index.ts`                         | `src/index.ts`                                                                               | `registerPlugin` を Tauri の命令（`invoke`）に、callback を Channel に替える。エラーをそろえる所は同じ     |
+| `crates/purchases-tauri/guest-js/web.ts`                           | `src/web.ts`                                                                                 | import だけ替える（`WebPlugin` は `web-plugin.ts` に写した）                                              |
+| `crates/purchases-tauri/ios/Sources/PurchasesTauri/*.swift`        | `ios/Sources/RevenuecatPurchasesCapacitor/*.swift`                                           | `CAPPluginCall` を `PluginCall`（`Invoke` の包み）に替えるだけ。中で呼ぶ `CommonFunctionality` は同じ     |
+| `crates/purchases-tauri/android/.../PurchasesPlugin.kt`            | `android/.../capacitor/PurchasesPlugin.kt`                                                   | `PluginCall`・`JSObject` を同じ形の自前のもの（`PluginCall.kt`）に替えるだけ。共通部品の関数は同じ        |
+| `crates/purchases-tauri-ui/**`                                     | `purchases-capacitor-ui/**`                                                                  | 同じ。`definitions.ts` は `PluginListenerHandle` の import 1 行だけ替える                                  |
+| `crates/*/src/*.rs`                                                | （Capacitor 本体の受け渡し）                                                                 | 口ごとに Rust の命令を 1 つ。中身は `run_mobile_plugin_async` への素通し                                   |
+| `__tests__/errorNormalization`・`checkpoints`・`paywall` の試験    | `__tests__/errorNormalization.test.ts`・`checkpoints.test.ts`・`paywallErrorCallbacks.test.ts` | jest → vitest。Capacitor の偽物を Tauri の `invoke`・`addPluginListener` の偽物に替える                   |
+| `ios/Tests`・`android/src/test`                                    | `ios/Tests/...`・`android/src/test/...`                                                      | 同じ中身を Tauri の `Invoke`・Channel で                                                                   |
+| `apitesters/`                                                      | `apitesters/`・`purchases-capacitor-ui/apitesters/`                                          | import 先を `purchases-tauri`・`purchases-tauri-ui` に替えるだけ                                           |
+
+- 元の版: purchases-capacitor の **main（2026-11-13、`2161977`）**。最新の版 14.1.0 との差は、共通部品 20.7.0 以降で変わった checkpoint の呼び方（Swift・Kotlin の数行）だけで、口と型は 14.1.0 と同じ。こちらは共通部品 20.9.0 を使うので main から写した
+- 共通部品（`purchases-hybrid-common`）は 20.9.0（2026-11-13、最新）。iOS は SPM、Android は Maven、TS の型（`@revenuecat/purchases-typescript-internal-esm`）も同じ版
+- `platformFlavor` は `"tauri"`、版は purchases-tauri の版（`0.1.0`）。RC のサーバーが知らない値をどう扱うかは RC に確かめていない（§7）
+
+## 2. エラー: 目印つきの成功の返事（`__purchasesTauriStoreError`）
+
+Swift・Kotlin は、断るときに Tauri の `reject` を使わず、`{ "__purchasesTauriStoreError": { code, message, data } }` を成功として返す。Rust（`src/error.rs` の `from_native`）がそれを見つけて、Capacitor 版と同じ `{ code, message, data }` のエラーに戻す。
+
+- 理由 1: Tauri の iOS の `reject` は、`data` の中身を外側に混ぜて送る。共通部品のエラーの `data`（`ErrorContainer.info`）にも数の `code`（例 `1`）があるので、文字の番号（`"1"`）を上書きする。Rust（`ErrorResponse.code` は文字）が読めない
+- 理由 2: Tauri の Rust の `run_mobile_plugin` は、失敗の返事から `code` と `message` しか残さない。Android は `data` の下に入れて送るが、同じく捨てられる
+- 店のエラーだけでなく、プラグイン自身の断り（「Must provide ... parameter」・`UNIMPLEMENTED`・`UNAVAILABLE`・`NOT_SUPPORTED`・`PAYWALL_ERROR` など）も同じ道を通す。どの断りも Capacitor 版と同じ `code`・`message`・`data` がページに届く。`code`・`data` を付けない断りは、付けないまま届く（Capacitor 版と同じ）
+- TS（`bridge.ts`）は、届いた `{ code, message, data }` を `PurchasesTauriException`（Capacitor の `CapacitorException` と同じ形の `Error`）にし、`normalizePurchasesError` で `PurchasesError` の欄を埋める（Capacitor 版の `index.ts` と同じ）
+- 目印の名前は Rust・Swift・Kotlin の 3 か所にある。`__tests__/errorNormalization.test.ts` がそろっているかを見る
+
+## 3. callback は Channel
+
+Capacitor は `addCustomerInfoUpdateListener`・`setLogHandler` の呼び出しを生かしたまま（`keepAlive`）、何度も resolve する。Tauri にはこの形がないので、ページが Channel を作って `{ handler: Channel }` で渡し、Swift・Kotlin が Channel に送る。
+
+- `addCustomerInfoUpdateListener` は `{ callbackId }` を返し、TS がその文字（Channel の id）を返す。`removeCustomerInfoUpdateListener({ listenerToRemove })` はその id で外す。直前の購読の状態があれば、足したときにすぐ送る（Capacitor 版と同じ。Kotlin の試験で確かめる）
+- Android で設定の前に足すと、Capacitor 版はリスナーをエラーで呼ぶが、こちらは Promise が断る（エラーの中身は同じ）
+- `setLogHandler` のハンドラーは型のとおり `(logLevel, message)` で呼ぶ。**Capacitor 版は実際には `({ logLevel, message })` の 1 つの引数で呼んでいる**（Capacitor の callback は返事の data をそのまま渡すため。型と食い違っている）。型に合わせた
+- `setLogHandler` を 2 回呼ぶと、後のハンドラーだけが残る（Capacitor の Android 版と同じ。iOS 版は前の呼び出しも生かしたままだった）
+- Rust の命令を通すと、Tauri はページの Channel を開かない（Rust の命令がない口を直接ネイティブに渡すときだけ開く）。`mobile.rs` の `open_channels` が同じことをする
+
+## 4. どこで動くか（`__PURCHASES_TAURI__`）
+
+- Rust のプラグインは、ページに `window.__PURCHASES_TAURI__ = { platform }`（`-ui` は `__PURCHASES_TAURI_UI__`）を入れる（`js_init_script`）。`ios`・`android` なら TS はネイティブを呼び、それ以外（PC の Tauri、プラグインを登録していないアプリ、素のブラウザ）は Capacitor 版の Web の見せかけ（`web.ts`）が答える。Capacitor の `registerPlugin(..., { web })` と同じ振る舞い
+- PC の Rust の命令は `UNIMPLEMENTED` で断る（TS が呼ばないので、普通は届かない）
+- `RevenueCatUI.checkpoint` の「iOS か Android でないと断る」も、この値で見る（Capacitor は `Capacitor.getPlatform()`）
+
+## 5. 返り値
+
+- Tauri は「何もない」を `null` で返す。`Promise<void>` などの口は `undefined` にそろえ、`getCurrentOfferingForPlacement`（型が `PurchasesOffering | null`）だけ `null` のまま返す
+- それ以外の形は共通部品の JSON のまま（Rust は中を見ない）。`getCustomerInfo`・`restorePurchases`・`logOut` の `customerInfo`、`recordPurchase` の `transaction`、`getVirtualCurrencies` の `virtualCurrencies` などの包みも Capacitor 版のまま
+- Android の `syncPurchases` は型（`Promise<void>`）と違い購読の状態を返す（Capacitor 版のまま）
+
+## 6. そのまま写した癖
+
+元の振る舞いを変えないため、次は直さずに写した。
+
+- iOS の `PluginHelperExtensions.swift` の返金の結果は、ファイルの中の `private enum RefundRequestStatus` でなく RevenueCat の SDK の同じ名前の enum を使っている（別ファイルからは private が見えないため）
+- Android の `-ui` は `call.reject("PAYWALL_ERROR", "...")` と、文と番号を逆に渡している所がある
+- Capacitor の iOS 版が登録だけして中身のない 3 つ（`setFinishTransactions`・`addShouldPurchasePromoProductListener`・`removeShouldPurchasePromoProductListener`）は写していない。`definitions.ts` にもない（Android 版にもない）
+- iOS の `configure` は、共通部品 20.9.0 で「古い」と印が付いた形（Capacitor 版と同じ引数）を呼ぶ。組むと警告が出る
+
+## 7. Tauri に合わせて替えた所
+
+- iOS の `-ui`: Capacitor の `hasListeners("onPurchaseInitiated")` は Tauri の `Plugin` にない。ページはリスナーか購入の処理（`purchaseLogic`）を渡すときに限って `onPurchaseInitiated` を聞く（`presentWithListenerSupport`）ので、`hasPaywallListener || hasPurchaseLogic` で代える
+- Android の `-ui`: Customer Center の Activity は、Capacitor の `load()` で登録する `ActivityResultLauncher` でなく、Tauri の `startActivityForResult` と `@ActivityCallback` で開く（Tauri のプラグインは Activity が始まった後に読まれるため、`registerForActivityResult` を呼べない）
+- Android の `onDestroy` は Tauri の `onDestroy(activity)`
+- `-ui` の `setMockWebResults` は、ネイティブでは `UNIMPLEMENTED` で断る（Capacitor はネイティブに登録のない口をそう断る）
+- ログの名前は `PurchasesCapacitor` → `PurchasesTauri`
+- Rust の命令は async にし、`run_mobile_plugin_async` で待つ（購入は数分かかることがあり、同期の `run_mobile_plugin` だとその間 Rust のスレッドを止める）
+
+## 8. 2 つのプラグインは同じ共通部品を静的に持つ
+
+iOS の Tauri のプラグインは、それぞれが SPM の依存ごと 1 つの静的ライブラリになる。`purchases-tauri` と `purchases-tauri-ui` は、どちらも `purchases-hybrid-common`（と RevenueCat の SDK）を中に持つ。リンカーは同じシンボルを先に見つけた方から取るので、**2 つの版がずれると壊れる**。`__tests__/apiParity.test.ts` の「versions」が 4 か所（Swift 2・Gradle 2）と TS の型の版が 1 つにそろっているかを見る。Renovate も 1 つの PR で上げる（`renovate.json`）。
+
+## 9. iOS の資源の束（`ios_resources.rs`）
+
+SPM の部品の資源（RevenueCatUI のペイウォールの型・字体・訳、RevenueCat の訳・プライバシーの申告）は、`RevenueCat_RevenueCatUI.bundle` などの束になり、部品は実行のときにアプリの直下（`Bundle.main.resourceURL`）を探す。Tauri の iOS のプラグインは静的ライブラリとしてアプリにつながるだけで、Xcode は束をアプリにコピーしない。**そのままだと、ペイウォールを開いた瞬間に「unable to find bundle named RevenueCat_RevenueCatUI」でアプリが落ちる**（2026-11-14、シミュレーターで再現。試作は Customer Center しか開かなかったので気づかなかった）。
+
+- Rust のコードはアプリの Xcode の組み立て（「Build Rust Code」）の中で組まれるので、プラグインの `build.rs` から Xcode の設定（`TARGET_BUILD_DIR`・`UNLOCALIZED_RESOURCES_FOLDER_PATH`）が見える。`ios_resources.rs` が、swift-rs が組んだ束をそこへコピーする。アプリの側の手入れは要らない
+- Xcode の外の `cargo build` では何もしない。クリーンで消えたら組み直す（コピー先の `Info.plist` を `rerun-if-changed` に入れる）
+- 2 つのプラグインに同じファイルを置く（crate は単独で公開するため、`include!` で隣の crate を読まない）。`apiParity` がそろっているかを見る
+- Swift の入口（`@_cdecl` の `initPlugin`）は `public` にする。swift-rs は Release で組むので、`public` でないと記号がライブラリの内側に閉じ、アプリがつながらない（`init_plugin_purchases_tauri_ui` が見つからない）
+
+## 10. 試験用アプリ（`examples/purchase-tester`）
+
+- RC から商品とプランが返るのは、アプリの id が RC に登録したものと同じときだけ。このリポジトリでは Fabloom の `app.fabloom.mobile`（`src-tauri/tauri.fabloom.conf.json` を `-c` で重ねる）と、Fabloom の RC の公開の鍵（`.env`。コミットしない）で確かめた
+- Android のデバッグ版は 150 MB を超え、エミュレーターの既定の容量に入らない。リリース版（R8 で約 17 MB）を開発用の鍵で署名して入れる（`scripts/android-install.sh`）
+- リリース版のデータのフォルダは adb から読めないので、結果はログにも出す（`adb logcat -s purchase-tester`。`scripts/android-report.sh`）。iOS のシミュレーターは `xcrun simctl get_app_container` でデータのフォルダの `report.json` を読む

@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-collect-device-identifiers"
+description = "Enables the collect_device_identifiers command without any pre-configured scope."
+commands.allow = ["collect_device_identifiers"]
+
+[[permission]]
+identifier = "deny-collect-device-identifiers"
+description = "Denies the collect_device_identifiers command without any pre-configured scope."
+commands.deny = ["collect_device_identifiers"]

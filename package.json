@@ -1,0 +1,33 @@
+{
+  "name": "purchases-tauri-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "description": "purchases-tauri and purchases-tauri-ui: RevenueCat's Capacitor plugins ported to Tauri 2",
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "crates/purchases-tauri",
+    "crates/purchases-tauri-ui",
+    "examples/purchase-tester"
+  ],
+  "scripts": {
+    "build": "npm run build -w purchases-tauri -w purchases-tauri-ui",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "apitest": "tsc -p apitesters/tsconfig.json",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "verify": "npm run format:check && npm run build && npm run typecheck && npm run apitest && npm test"
+  },
+  "devDependencies": {
+    "@revenuecat/purchases-capacitor": "14.1.0",
+    "@revenuecat/purchases-capacitor-ui": "14.1.0",
+    "@tauri-apps/api": "^2.12.4",
+    "@tauri-apps/cli": "^2.12.4",
+    "@types/node": "^24.10.1",
+    "prettier": "^3.6.2",
+    "typescript": "^6.0.3",
+    "vite": "^8.3.8",
+    "vitest": "^5.0.5"
+  }
+}

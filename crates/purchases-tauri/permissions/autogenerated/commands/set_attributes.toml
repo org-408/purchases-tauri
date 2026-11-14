@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-set-attributes"
+description = "Enables the set_attributes command without any pre-configured scope."
+commands.allow = ["set_attributes"]
+
+[[permission]]
+identifier = "deny-set-attributes"
+description = "Denies the set_attributes command without any pre-configured scope."
+commands.deny = ["set_attributes"]

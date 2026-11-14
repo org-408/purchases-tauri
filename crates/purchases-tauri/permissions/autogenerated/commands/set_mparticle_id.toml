@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-set-mparticle-id"
+description = "Enables the set_mparticle_id command without any pre-configured scope."
+commands.allow = ["set_mparticle_id"]
+
+[[permission]]
+identifier = "deny-set-mparticle-id"
+description = "Denies the set_mparticle_id command without any pre-configured scope."
+commands.deny = ["set_mparticle_id"]

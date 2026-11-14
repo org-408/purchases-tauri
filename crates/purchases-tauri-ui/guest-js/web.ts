@@ -1,0 +1,106 @@
+// purchases-capacitor-ui: src/web.ts (Capacitor's WebPlugin is web-plugin.ts)
+import { WebPlugin } from './web-plugin.js';
+import type { PluginListenerHandle } from './web-plugin.js';
+import { PAYWALL_RESULT } from '@revenuecat/purchases-typescript-internal-esm';
+
+import type {
+  CheckpointParams,
+  CheckpointResult,
+  PaywallResult,
+  PresentPaywallIfNeededOptions,
+  PresentPaywallOptions,
+  RevenueCatUIPlugin,
+} from './definitions.js';
+
+export class RevenueCatUIWeb extends WebPlugin implements RevenueCatUIPlugin {
+  private shouldMockWebResults = false;
+  private webNotSupportedErrorMessage = 'RevenueCatUI is not supported on web platforms.';
+
+  constructor() {
+    super();
+  }
+
+  async checkpoint(
+    _identifier: string,
+    _onPassed: (result: CheckpointResult) => void,
+    _params?: CheckpointParams,
+  ): Promise<() => Promise<void>> {
+    throw this.unimplemented('Checkpoints require a native iOS or Android build.');
+  }
+
+  async setMockWebResults(options: { shouldMockWebResults: boolean }): Promise<void> {
+    this.shouldMockWebResults = options.shouldMockWebResults;
+    return Promise.resolve();
+  }
+
+  async presentPaywall(options?: PresentPaywallOptions): Promise<PaywallResult> {
+    return this.mockReturningFunctionIfEnabled(
+      'presentPaywall',
+      {
+        result: PAYWALL_RESULT.NOT_PRESENTED,
+      },
+      options,
+    );
+  }
+
+  async presentPaywallIfNeeded(options: PresentPaywallIfNeededOptions): Promise<PaywallResult> {
+    return this.mockReturningFunctionIfEnabled(
+      'presentPaywallIfNeeded',
+      {
+        result: PAYWALL_RESULT.NOT_PRESENTED,
+      },
+      options,
+    );
+  }
+
+  async presentCustomerCenter(): Promise<void> {
+    return this.mockNonReturningFunctionIfEnabled('presentCustomerCenter');
+  }
+
+  async resumePurchaseInitiated(_options: { requestId: string; shouldProceed: boolean }): Promise<void> {
+    return this.mockNonReturningFunctionIfEnabled('resumePurchaseInitiated');
+  }
+
+  async resumePurchaseLogicPurchase(_options: {
+    requestId: string;
+    result: string;
+    error?: { code?: string; message?: string };
+  }): Promise<void> {
+    return this.mockNonReturningFunctionIfEnabled('resumePurchaseLogicPurchase');
+  }
+
+  async resumePurchaseLogicRestore(_options: {
+    requestId: string;
+    result: string;
+    error?: { code?: string; message?: string };
+  }): Promise<void> {
+    return this.mockNonReturningFunctionIfEnabled('resumePurchaseLogicRestore');
+  }
+
+  addListener(eventName: string, listener: (...args: any[]) => void): Promise<PluginListenerHandle> {
+    if (eventName !== 'paywallDisplayed' && eventName !== 'paywallDismissed') {
+      console.warn(`Unsupported event: ${eventName}`);
+    }
+    return super.addListener(eventName, listener);
+  }
+
+  removeAllListeners(): Promise<void> {
+    return super.removeAllListeners();
+  }
+
+  private mockNonReturningFunctionIfEnabled(functionName: string): Promise<void> {
+    if (!this.shouldMockWebResults) {
+      return Promise.reject(this.webNotSupportedErrorMessage);
+    }
+    console.log(`${functionName} called on web with mocking enabled. No-op`);
+    return Promise.resolve();
+  }
+
+  private mockReturningFunctionIfEnabled<T>(functionName: string, returnValue: T, options?: any): Promise<T> {
+    if (!this.shouldMockWebResults) {
+      return Promise.reject(this.webNotSupportedErrorMessage);
+    }
+    console.log(`${functionName} called on web with mocking enabled. Returning mocked value`, options);
+    return Promise.resolve(returnValue);
+  }
+}
