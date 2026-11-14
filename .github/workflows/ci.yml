@@ -67,6 +67,9 @@ jobs:
   ios:
     if: github.event_name != 'pull_request'
     runs-on: macos-latest
+    env:
+      # What an app sets with bundle.iOS.minimumSystemVersion (README: 15.0 or later, as purchases-capacitor needs)
+      IPHONEOS_DEPLOYMENT_TARGET: '15.0'
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable

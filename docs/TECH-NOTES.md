@@ -84,6 +84,9 @@ SPM の部品の資源（RevenueCatUI のペイウォールの型・字体・訳
 - 2 つのプラグインに同じファイルを置く（crate は単独で公開するため、`include!` で隣の crate を読まない）。`apiParity` がそろっているかを見る
 - Swift の入口（`@_cdecl` の `initPlugin`）は `public` にする。swift-rs は Release で組むので、`public` でないと記号がライブラリの内側に閉じ、アプリがつながらない（`init_plugin_purchases_tauri_ui` が見つからない）
 
+- iOS の下限は 15。swift-rs は Swift のパッケージを `IPHONEOS_DEPLOYMENT_TARGET`（Tauri のアプリの `bundle.iOS.minimumSystemVersion`。Tauri の既定は 14.0、cargo だけで組むと 13.0）で組み、`Package.swift` の `.iOS(.v15)` より優先する。15 より低いと、iOS 15 からの部品（`PaywallProxy`・`trackCustomPaywallImpression` など）で組めない。Capacitor 版も iOS 15 以上が前提なので、アプリに 15.0 以上を書いてもらう（README）。CI も 15.0 で組む
+- `Package.swift` には macOS の下限（10.15）も書く。SwiftPM は全部の平台を確かめ、書かないと macOS 10.13 になり、共通部品より低いと断る（Xcode 26 で発覚。Xcode 27 では出なかった）
+
 ## 10. 試験用アプリ（`examples/purchase-tester`）
 
 - RC から商品とプランが返るのは、アプリの id が RC に登録したものと同じときだけ。このリポジトリでは Fabloom の `app.fabloom.mobile`（`src-tauri/tauri.fabloom.conf.json` を `-c` で重ねる）と、Fabloom の RC の公開の鍵（`.env`。コミットしない）で確かめた
