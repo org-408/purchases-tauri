@@ -1,0 +1,1182 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "PermissionFile",
+  "description": "Permission file that can define a default permission, a set of permissions or a list of inlined permissions.",
+  "type": "object",
+  "properties": {
+    "default": {
+      "description": "The default permission set for the plugin",
+      "anyOf": [
+        {
+          "$ref": "#/definitions/DefaultPermission"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "set": {
+      "description": "A list of permissions sets defined",
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/PermissionSet"
+      }
+    },
+    "permission": {
+      "description": "A list of inlined permissions",
+      "default": [],
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/Permission"
+      }
+    }
+  },
+  "definitions": {
+    "DefaultPermission": {
+      "description": "The default permission set of the plugin.\n\nWorks similarly to a permission with the \"default\" identifier.",
+      "type": "object",
+      "required": [
+        "permissions"
+      ],
+      "properties": {
+        "version": {
+          "description": "The version of the permission.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 1.0
+        },
+        "description": {
+          "description": "Human-readable description of what the permission does. Tauri convention is to use `<h4>` headings in markdown content for Tauri documentation generation purposes.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "permissions": {
+          "description": "All permissions this set contains.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "PermissionSet": {
+      "description": "A set of direct permissions grouped together under a new name.",
+      "type": "object",
+      "required": [
+        "description",
+        "identifier",
+        "permissions"
+      ],
+      "properties": {
+        "identifier": {
+          "description": "A unique identifier for the permission.",
+          "type": "string"
+        },
+        "description": {
+          "description": "Human-readable description of what the permission does.",
+          "type": "string"
+        },
+        "permissions": {
+          "description": "All permissions this set contains.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PermissionKind"
+          }
+        }
+      }
+    },
+    "Permission": {
+      "description": "Descriptions of explicit privileges of commands.\n\nIt can enable commands to be accessible in the frontend of the application.\n\nIf the scope is defined it can be used to fine grain control the access of individual or multiple commands.",
+      "type": "object",
+      "required": [
+        "identifier"
+      ],
+      "properties": {
+        "version": {
+          "description": "The version of the permission.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 1.0
+        },
+        "identifier": {
+          "description": "A unique identifier for the permission.",
+          "type": "string"
+        },
+        "description": {
+          "description": "Human-readable description of what the permission does. Tauri internal convention is to use `<h4>` headings in markdown content for Tauri documentation generation purposes.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "commands": {
+          "description": "Allowed or denied commands when using this permission.",
+          "default": {
+            "allow": [],
+            "deny": []
+          },
+          "allOf": [
+            {
+              "$ref": "#/definitions/Commands"
+            }
+          ]
+        },
+        "scope": {
+          "description": "Allowed or denied scoped when using this permission.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/Scopes"
+            }
+          ]
+        },
+        "platforms": {
+          "description": "Target platforms this permission applies. By default all platforms are affected by this permission.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/definitions/Target"
+          }
+        }
+      }
+    },
+    "Commands": {
+      "description": "Allowed and denied commands inside a permission.\n\nIf two commands clash inside of `allow` and `deny`, it should be denied by default.",
+      "type": "object",
+      "properties": {
+        "allow": {
+          "description": "Allowed command.",
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "deny": {
+          "description": "Denied command, which takes priority.",
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "Scopes": {
+      "description": "An argument for fine grained behavior control of Tauri commands.\n\nIt can be of any serde serializable type and is used to allow or prevent certain actions inside a Tauri command. The configured scope is passed to the command and will be enforced by the command implementation.\n\n## Example\n\n```json { \"allow\": [{ \"path\": \"$HOME/**\" }], \"deny\": [{ \"path\": \"$HOME/secret.txt\" }] } ```",
+      "type": "object",
+      "properties": {
+        "allow": {
+          "description": "Data that defines what is allowed by the scope.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/definitions/Value"
+          }
+        },
+        "deny": {
+          "description": "Data that defines what is denied by the scope. This should be prioritized by validation logic.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/definitions/Value"
+          }
+        }
+      }
+    },
+    "Value": {
+      "description": "All supported ACL values.",
+      "anyOf": [
+        {
+          "description": "Represents a null JSON value.",
+          "type": "null"
+        },
+        {
+          "description": "Represents a [`bool`].",
+          "type": "boolean"
+        },
+        {
+          "description": "Represents a valid ACL [`Number`].",
+          "allOf": [
+            {
+              "$ref": "#/definitions/Number"
+            }
+          ]
+        },
+        {
+          "description": "Represents a [`String`].",
+          "type": "string"
+        },
+        {
+          "description": "Represents a list of other [`Value`]s.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Value"
+          }
+        },
+        {
+          "description": "Represents a map of [`String`] keys to [`Value`]s.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/Value"
+          }
+        }
+      ]
+    },
+    "Number": {
+      "description": "A valid ACL number.",
+      "anyOf": [
+        {
+          "description": "Represents an [`i64`].",
+          "type": "integer",
+          "format": "int64"
+        },
+        {
+          "description": "Represents a [`f64`].",
+          "type": "number",
+          "format": "double"
+        }
+      ]
+    },
+    "Target": {
+      "description": "Platform target.",
+      "oneOf": [
+        {
+          "description": "MacOS.",
+          "type": "string",
+          "enum": [
+            "macOS"
+          ]
+        },
+        {
+          "description": "Windows.",
+          "type": "string",
+          "enum": [
+            "windows"
+          ]
+        },
+        {
+          "description": "Linux.",
+          "type": "string",
+          "enum": [
+            "linux"
+          ]
+        },
+        {
+          "description": "Android.",
+          "type": "string",
+          "enum": [
+            "android"
+          ]
+        },
+        {
+          "description": "iOS.",
+          "type": "string",
+          "enum": [
+            "iOS"
+          ]
+        }
+      ]
+    },
+    "PermissionKind": {
+      "type": "string",
+      "oneOf": [
+        {
+          "description": "Enables the add_customer_info_update_listener command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-add-customer-info-update-listener",
+          "markdownDescription": "Enables the add_customer_info_update_listener command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the add_customer_info_update_listener command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-add-customer-info-update-listener",
+          "markdownDescription": "Denies the add_customer_info_update_listener command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the begin_refund_request_for_active_entitlement command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-begin-refund-request-for-active-entitlement",
+          "markdownDescription": "Enables the begin_refund_request_for_active_entitlement command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the begin_refund_request_for_active_entitlement command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-begin-refund-request-for-active-entitlement",
+          "markdownDescription": "Denies the begin_refund_request_for_active_entitlement command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the begin_refund_request_for_entitlement command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-begin-refund-request-for-entitlement",
+          "markdownDescription": "Enables the begin_refund_request_for_entitlement command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the begin_refund_request_for_entitlement command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-begin-refund-request-for-entitlement",
+          "markdownDescription": "Denies the begin_refund_request_for_entitlement command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the begin_refund_request_for_product command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-begin-refund-request-for-product",
+          "markdownDescription": "Enables the begin_refund_request_for_product command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the begin_refund_request_for_product command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-begin-refund-request-for-product",
+          "markdownDescription": "Denies the begin_refund_request_for_product command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the can_make_payments command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-can-make-payments",
+          "markdownDescription": "Enables the can_make_payments command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the can_make_payments command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-can-make-payments",
+          "markdownDescription": "Denies the can_make_payments command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the check_trial_or_introductory_price_eligibility command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-check-trial-or-introductory-price-eligibility",
+          "markdownDescription": "Enables the check_trial_or_introductory_price_eligibility command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the check_trial_or_introductory_price_eligibility command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-check-trial-or-introductory-price-eligibility",
+          "markdownDescription": "Denies the check_trial_or_introductory_price_eligibility command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the collect_device_identifiers command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-collect-device-identifiers",
+          "markdownDescription": "Enables the collect_device_identifiers command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the collect_device_identifiers command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-collect-device-identifiers",
+          "markdownDescription": "Denies the collect_device_identifiers command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the configure command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-configure",
+          "markdownDescription": "Enables the configure command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the configure command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-configure",
+          "markdownDescription": "Denies the configure command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the enable_ad_services_attribution_token_collection command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-enable-ad-services-attribution-token-collection",
+          "markdownDescription": "Enables the enable_ad_services_attribution_token_collection command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the enable_ad_services_attribution_token_collection command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-enable-ad-services-attribution-token-collection",
+          "markdownDescription": "Denies the enable_ad_services_attribution_token_collection command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the get_app_user_id command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-get-app-user-id",
+          "markdownDescription": "Enables the get_app_user_id command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the get_app_user_id command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-get-app-user-id",
+          "markdownDescription": "Denies the get_app_user_id command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the get_cached_virtual_currencies command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-get-cached-virtual-currencies",
+          "markdownDescription": "Enables the get_cached_virtual_currencies command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the get_cached_virtual_currencies command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-get-cached-virtual-currencies",
+          "markdownDescription": "Denies the get_cached_virtual_currencies command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the get_current_offering_for_placement command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-get-current-offering-for-placement",
+          "markdownDescription": "Enables the get_current_offering_for_placement command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the get_current_offering_for_placement command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-get-current-offering-for-placement",
+          "markdownDescription": "Denies the get_current_offering_for_placement command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the get_customer_info command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-get-customer-info",
+          "markdownDescription": "Enables the get_customer_info command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the get_customer_info command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-get-customer-info",
+          "markdownDescription": "Denies the get_customer_info command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the get_eligible_win_back_offers_for_package command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-get-eligible-win-back-offers-for-package",
+          "markdownDescription": "Enables the get_eligible_win_back_offers_for_package command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the get_eligible_win_back_offers_for_package command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-get-eligible-win-back-offers-for-package",
+          "markdownDescription": "Denies the get_eligible_win_back_offers_for_package command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the get_eligible_win_back_offers_for_product command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-get-eligible-win-back-offers-for-product",
+          "markdownDescription": "Enables the get_eligible_win_back_offers_for_product command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the get_eligible_win_back_offers_for_product command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-get-eligible-win-back-offers-for-product",
+          "markdownDescription": "Denies the get_eligible_win_back_offers_for_product command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the get_offerings command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-get-offerings",
+          "markdownDescription": "Enables the get_offerings command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the get_offerings command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-get-offerings",
+          "markdownDescription": "Denies the get_offerings command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the get_products command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-get-products",
+          "markdownDescription": "Enables the get_products command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the get_products command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-get-products",
+          "markdownDescription": "Denies the get_products command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the get_promotional_offer command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-get-promotional-offer",
+          "markdownDescription": "Enables the get_promotional_offer command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the get_promotional_offer command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-get-promotional-offer",
+          "markdownDescription": "Denies the get_promotional_offer command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the get_storefront command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-get-storefront",
+          "markdownDescription": "Enables the get_storefront command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the get_storefront command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-get-storefront",
+          "markdownDescription": "Denies the get_storefront command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the get_virtual_currencies command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-get-virtual-currencies",
+          "markdownDescription": "Enables the get_virtual_currencies command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the get_virtual_currencies command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-get-virtual-currencies",
+          "markdownDescription": "Denies the get_virtual_currencies command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the invalidate_customer_info_cache command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-invalidate-customer-info-cache",
+          "markdownDescription": "Enables the invalidate_customer_info_cache command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the invalidate_customer_info_cache command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-invalidate-customer-info-cache",
+          "markdownDescription": "Denies the invalidate_customer_info_cache command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the invalidate_virtual_currencies_cache command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-invalidate-virtual-currencies-cache",
+          "markdownDescription": "Enables the invalidate_virtual_currencies_cache command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the invalidate_virtual_currencies_cache command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-invalidate-virtual-currencies-cache",
+          "markdownDescription": "Denies the invalidate_virtual_currencies_cache command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the is_anonymous command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-is-anonymous",
+          "markdownDescription": "Enables the is_anonymous command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the is_anonymous command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-is-anonymous",
+          "markdownDescription": "Denies the is_anonymous command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the is_configured command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-is-configured",
+          "markdownDescription": "Enables the is_configured command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the is_configured command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-is-configured",
+          "markdownDescription": "Denies the is_configured command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the log_in command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-log-in",
+          "markdownDescription": "Enables the log_in command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the log_in command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-log-in",
+          "markdownDescription": "Denies the log_in command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the log_out command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-log-out",
+          "markdownDescription": "Enables the log_out command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the log_out command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-log-out",
+          "markdownDescription": "Denies the log_out command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the override_preferred_ui_locale command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-override-preferred-ui-locale",
+          "markdownDescription": "Enables the override_preferred_ui_locale command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the override_preferred_ui_locale command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-override-preferred-ui-locale",
+          "markdownDescription": "Denies the override_preferred_ui_locale command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the parse_as_web_purchase_redemption command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-parse-as-web-purchase-redemption",
+          "markdownDescription": "Enables the parse_as_web_purchase_redemption command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the parse_as_web_purchase_redemption command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-parse-as-web-purchase-redemption",
+          "markdownDescription": "Denies the parse_as_web_purchase_redemption command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the present_code_redemption_sheet command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-present-code-redemption-sheet",
+          "markdownDescription": "Enables the present_code_redemption_sheet command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the present_code_redemption_sheet command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-present-code-redemption-sheet",
+          "markdownDescription": "Denies the present_code_redemption_sheet command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the purchase_discounted_package command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-purchase-discounted-package",
+          "markdownDescription": "Enables the purchase_discounted_package command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the purchase_discounted_package command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-purchase-discounted-package",
+          "markdownDescription": "Denies the purchase_discounted_package command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the purchase_discounted_product command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-purchase-discounted-product",
+          "markdownDescription": "Enables the purchase_discounted_product command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the purchase_discounted_product command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-purchase-discounted-product",
+          "markdownDescription": "Denies the purchase_discounted_product command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the purchase_package command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-purchase-package",
+          "markdownDescription": "Enables the purchase_package command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the purchase_package command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-purchase-package",
+          "markdownDescription": "Denies the purchase_package command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the purchase_package_with_win_back_offer command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-purchase-package-with-win-back-offer",
+          "markdownDescription": "Enables the purchase_package_with_win_back_offer command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the purchase_package_with_win_back_offer command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-purchase-package-with-win-back-offer",
+          "markdownDescription": "Denies the purchase_package_with_win_back_offer command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the purchase_product_with_win_back_offer command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-purchase-product-with-win-back-offer",
+          "markdownDescription": "Enables the purchase_product_with_win_back_offer command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the purchase_product_with_win_back_offer command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-purchase-product-with-win-back-offer",
+          "markdownDescription": "Denies the purchase_product_with_win_back_offer command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the purchase_store_product command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-purchase-store-product",
+          "markdownDescription": "Enables the purchase_store_product command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the purchase_store_product command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-purchase-store-product",
+          "markdownDescription": "Denies the purchase_store_product command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the purchase_subscription_option command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-purchase-subscription-option",
+          "markdownDescription": "Enables the purchase_subscription_option command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the purchase_subscription_option command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-purchase-subscription-option",
+          "markdownDescription": "Denies the purchase_subscription_option command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the record_purchase command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-record-purchase",
+          "markdownDescription": "Enables the record_purchase command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the record_purchase command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-record-purchase",
+          "markdownDescription": "Denies the record_purchase command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the redeem_web_purchase command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-redeem-web-purchase",
+          "markdownDescription": "Enables the redeem_web_purchase command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the redeem_web_purchase command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-redeem-web-purchase",
+          "markdownDescription": "Denies the redeem_web_purchase command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the remove_customer_info_update_listener command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-remove-customer-info-update-listener",
+          "markdownDescription": "Enables the remove_customer_info_update_listener command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the remove_customer_info_update_listener command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-remove-customer-info-update-listener",
+          "markdownDescription": "Denies the remove_customer_info_update_listener command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the restore_purchases command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-restore-purchases",
+          "markdownDescription": "Enables the restore_purchases command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the restore_purchases command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-restore-purchases",
+          "markdownDescription": "Denies the restore_purchases command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the set_ad command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-set-ad",
+          "markdownDescription": "Enables the set_ad command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the set_ad command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-set-ad",
+          "markdownDescription": "Denies the set_ad command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the set_ad_group command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-set-ad-group",
+          "markdownDescription": "Enables the set_ad_group command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the set_ad_group command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-set-ad-group",
+          "markdownDescription": "Denies the set_ad_group command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the set_adjust_id command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-set-adjust-id",
+          "markdownDescription": "Enables the set_adjust_id command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the set_adjust_id command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-set-adjust-id",
+          "markdownDescription": "Denies the set_adjust_id command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the set_airship_channel_id command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-set-airship-channel-id",
+          "markdownDescription": "Enables the set_airship_channel_id command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the set_airship_channel_id command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-set-airship-channel-id",
+          "markdownDescription": "Denies the set_airship_channel_id command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the set_appsflyer_id command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-set-appsflyer-id",
+          "markdownDescription": "Enables the set_appsflyer_id command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the set_appsflyer_id command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-set-appsflyer-id",
+          "markdownDescription": "Denies the set_appsflyer_id command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the set_attributes command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-set-attributes",
+          "markdownDescription": "Enables the set_attributes command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the set_attributes command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-set-attributes",
+          "markdownDescription": "Denies the set_attributes command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the set_campaign command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-set-campaign",
+          "markdownDescription": "Enables the set_campaign command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the set_campaign command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-set-campaign",
+          "markdownDescription": "Denies the set_campaign command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the set_clever_tap_id command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-set-clever-tap-id",
+          "markdownDescription": "Enables the set_clever_tap_id command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the set_clever_tap_id command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-set-clever-tap-id",
+          "markdownDescription": "Denies the set_clever_tap_id command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the set_creative command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-set-creative",
+          "markdownDescription": "Enables the set_creative command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the set_creative command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-set-creative",
+          "markdownDescription": "Denies the set_creative command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the set_display_name command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-set-display-name",
+          "markdownDescription": "Enables the set_display_name command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the set_display_name command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-set-display-name",
+          "markdownDescription": "Denies the set_display_name command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the set_email command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-set-email",
+          "markdownDescription": "Enables the set_email command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the set_email command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-set-email",
+          "markdownDescription": "Denies the set_email command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the set_fb_anonymous_id command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-set-fb-anonymous-id",
+          "markdownDescription": "Enables the set_fb_anonymous_id command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the set_fb_anonymous_id command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-set-fb-anonymous-id",
+          "markdownDescription": "Denies the set_fb_anonymous_id command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the set_firebase_app_instance_id command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-set-firebase-app-instance-id",
+          "markdownDescription": "Enables the set_firebase_app_instance_id command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the set_firebase_app_instance_id command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-set-firebase-app-instance-id",
+          "markdownDescription": "Denies the set_firebase_app_instance_id command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the set_keyword command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-set-keyword",
+          "markdownDescription": "Enables the set_keyword command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the set_keyword command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-set-keyword",
+          "markdownDescription": "Denies the set_keyword command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the set_log_handler command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-set-log-handler",
+          "markdownDescription": "Enables the set_log_handler command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the set_log_handler command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-set-log-handler",
+          "markdownDescription": "Denies the set_log_handler command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the set_log_level command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-set-log-level",
+          "markdownDescription": "Enables the set_log_level command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the set_log_level command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-set-log-level",
+          "markdownDescription": "Denies the set_log_level command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the set_media_source command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-set-media-source",
+          "markdownDescription": "Enables the set_media_source command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the set_media_source command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-set-media-source",
+          "markdownDescription": "Denies the set_media_source command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the set_mixpanel_distinct_id command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-set-mixpanel-distinct-id",
+          "markdownDescription": "Enables the set_mixpanel_distinct_id command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the set_mixpanel_distinct_id command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-set-mixpanel-distinct-id",
+          "markdownDescription": "Denies the set_mixpanel_distinct_id command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the set_mock_web_results command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-set-mock-web-results",
+          "markdownDescription": "Enables the set_mock_web_results command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the set_mock_web_results command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-set-mock-web-results",
+          "markdownDescription": "Denies the set_mock_web_results command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the set_mparticle_id command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-set-mparticle-id",
+          "markdownDescription": "Enables the set_mparticle_id command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the set_mparticle_id command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-set-mparticle-id",
+          "markdownDescription": "Denies the set_mparticle_id command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the set_onesignal_id command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-set-onesignal-id",
+          "markdownDescription": "Enables the set_onesignal_id command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the set_onesignal_id command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-set-onesignal-id",
+          "markdownDescription": "Denies the set_onesignal_id command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the set_onesignal_user_id command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-set-onesignal-user-id",
+          "markdownDescription": "Enables the set_onesignal_user_id command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the set_onesignal_user_id command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-set-onesignal-user-id",
+          "markdownDescription": "Denies the set_onesignal_user_id command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the set_phone_number command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-set-phone-number",
+          "markdownDescription": "Enables the set_phone_number command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the set_phone_number command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-set-phone-number",
+          "markdownDescription": "Denies the set_phone_number command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the set_proxy_url command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-set-proxy-url",
+          "markdownDescription": "Enables the set_proxy_url command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the set_proxy_url command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-set-proxy-url",
+          "markdownDescription": "Denies the set_proxy_url command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the set_push_token command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-set-push-token",
+          "markdownDescription": "Enables the set_push_token command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the set_push_token command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-set-push-token",
+          "markdownDescription": "Denies the set_push_token command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the set_simulates_ask_to_buy_in_sandbox command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-set-simulates-ask-to-buy-in-sandbox",
+          "markdownDescription": "Enables the set_simulates_ask_to_buy_in_sandbox command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the set_simulates_ask_to_buy_in_sandbox command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-set-simulates-ask-to-buy-in-sandbox",
+          "markdownDescription": "Denies the set_simulates_ask_to_buy_in_sandbox command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the set_singular_device_id command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-set-singular-device-id",
+          "markdownDescription": "Enables the set_singular_device_id command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the set_singular_device_id command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-set-singular-device-id",
+          "markdownDescription": "Denies the set_singular_device_id command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the show_in_app_messages command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-show-in-app-messages",
+          "markdownDescription": "Enables the show_in_app_messages command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the show_in_app_messages command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-show-in-app-messages",
+          "markdownDescription": "Denies the show_in_app_messages command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the sync_amazon_purchase command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-sync-amazon-purchase",
+          "markdownDescription": "Enables the sync_amazon_purchase command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the sync_amazon_purchase command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-sync-amazon-purchase",
+          "markdownDescription": "Denies the sync_amazon_purchase command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the sync_attributes_and_offerings_if_needed command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-sync-attributes-and-offerings-if-needed",
+          "markdownDescription": "Enables the sync_attributes_and_offerings_if_needed command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the sync_attributes_and_offerings_if_needed command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-sync-attributes-and-offerings-if-needed",
+          "markdownDescription": "Denies the sync_attributes_and_offerings_if_needed command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the sync_observer_mode_amazon_purchase command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-sync-observer-mode-amazon-purchase",
+          "markdownDescription": "Enables the sync_observer_mode_amazon_purchase command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the sync_observer_mode_amazon_purchase command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-sync-observer-mode-amazon-purchase",
+          "markdownDescription": "Denies the sync_observer_mode_amazon_purchase command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the sync_purchases command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-sync-purchases",
+          "markdownDescription": "Enables the sync_purchases command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the sync_purchases command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-sync-purchases",
+          "markdownDescription": "Denies the sync_purchases command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the track_custom_paywall_impression command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-track-custom-paywall-impression",
+          "markdownDescription": "Enables the track_custom_paywall_impression command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the track_custom_paywall_impression command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-track-custom-paywall-impression",
+          "markdownDescription": "Denies the track_custom_paywall_impression command without any pre-configured scope."
+        },
+        {
+          "description": "Every command: all of purchases-capacitor's API, as the Capacitor plugin exposes it\n#### This default permission set includes:\n\n- `allow-configure`\n- `allow-get-virtual-currencies`\n- `allow-invalidate-virtual-currencies-cache`\n- `allow-get-cached-virtual-currencies`\n- `allow-parse-as-web-purchase-redemption`\n- `allow-redeem-web-purchase`\n- `allow-set-mock-web-results`\n- `allow-set-simulates-ask-to-buy-in-sandbox`\n- `allow-add-customer-info-update-listener`\n- `allow-remove-customer-info-update-listener`\n- `allow-get-offerings`\n- `allow-get-current-offering-for-placement`\n- `allow-sync-attributes-and-offerings-if-needed`\n- `allow-get-products`\n- `allow-purchase-store-product`\n- `allow-purchase-discounted-product`\n- `allow-purchase-package`\n- `allow-purchase-subscription-option`\n- `allow-purchase-discounted-package`\n- `allow-restore-purchases`\n- `allow-record-purchase`\n- `allow-get-app-user-id`\n- `allow-get-storefront`\n- `allow-log-in`\n- `allow-log-out`\n- `allow-set-log-level`\n- `allow-set-log-handler`\n- `allow-get-customer-info`\n- `allow-sync-purchases`\n- `allow-sync-observer-mode-amazon-purchase`\n- `allow-sync-amazon-purchase`\n- `allow-enable-ad-services-attribution-token-collection`\n- `allow-is-anonymous`\n- `allow-check-trial-or-introductory-price-eligibility`\n- `allow-get-promotional-offer`\n- `allow-get-eligible-win-back-offers-for-product`\n- `allow-get-eligible-win-back-offers-for-package`\n- `allow-purchase-product-with-win-back-offer`\n- `allow-purchase-package-with-win-back-offer`\n- `allow-invalidate-customer-info-cache`\n- `allow-present-code-redemption-sheet`\n- `allow-set-attributes`\n- `allow-set-email`\n- `allow-set-phone-number`\n- `allow-set-display-name`\n- `allow-set-push-token`\n- `allow-set-proxy-url`\n- `allow-collect-device-identifiers`\n- `allow-set-adjust-id`\n- `allow-set-appsflyer-id`\n- `allow-set-fb-anonymous-id`\n- `allow-set-mparticle-id`\n- `allow-set-clever-tap-id`\n- `allow-set-mixpanel-distinct-id`\n- `allow-set-firebase-app-instance-id`\n- `allow-set-onesignal-id`\n- `allow-set-onesignal-user-id`\n- `allow-set-singular-device-id`\n- `allow-set-airship-channel-id`\n- `allow-set-media-source`\n- `allow-set-campaign`\n- `allow-set-ad-group`\n- `allow-set-ad`\n- `allow-set-keyword`\n- `allow-set-creative`\n- `allow-can-make-payments`\n- `allow-begin-refund-request-for-active-entitlement`\n- `allow-begin-refund-request-for-entitlement`\n- `allow-begin-refund-request-for-product`\n- `allow-show-in-app-messages`\n- `allow-is-configured`\n- `allow-override-preferred-ui-locale`\n- `allow-track-custom-paywall-impression`",
+          "type": "string",
+          "const": "default",
+          "markdownDescription": "Every command: all of purchases-capacitor's API, as the Capacitor plugin exposes it\n#### This default permission set includes:\n\n- `allow-configure`\n- `allow-get-virtual-currencies`\n- `allow-invalidate-virtual-currencies-cache`\n- `allow-get-cached-virtual-currencies`\n- `allow-parse-as-web-purchase-redemption`\n- `allow-redeem-web-purchase`\n- `allow-set-mock-web-results`\n- `allow-set-simulates-ask-to-buy-in-sandbox`\n- `allow-add-customer-info-update-listener`\n- `allow-remove-customer-info-update-listener`\n- `allow-get-offerings`\n- `allow-get-current-offering-for-placement`\n- `allow-sync-attributes-and-offerings-if-needed`\n- `allow-get-products`\n- `allow-purchase-store-product`\n- `allow-purchase-discounted-product`\n- `allow-purchase-package`\n- `allow-purchase-subscription-option`\n- `allow-purchase-discounted-package`\n- `allow-restore-purchases`\n- `allow-record-purchase`\n- `allow-get-app-user-id`\n- `allow-get-storefront`\n- `allow-log-in`\n- `allow-log-out`\n- `allow-set-log-level`\n- `allow-set-log-handler`\n- `allow-get-customer-info`\n- `allow-sync-purchases`\n- `allow-sync-observer-mode-amazon-purchase`\n- `allow-sync-amazon-purchase`\n- `allow-enable-ad-services-attribution-token-collection`\n- `allow-is-anonymous`\n- `allow-check-trial-or-introductory-price-eligibility`\n- `allow-get-promotional-offer`\n- `allow-get-eligible-win-back-offers-for-product`\n- `allow-get-eligible-win-back-offers-for-package`\n- `allow-purchase-product-with-win-back-offer`\n- `allow-purchase-package-with-win-back-offer`\n- `allow-invalidate-customer-info-cache`\n- `allow-present-code-redemption-sheet`\n- `allow-set-attributes`\n- `allow-set-email`\n- `allow-set-phone-number`\n- `allow-set-display-name`\n- `allow-set-push-token`\n- `allow-set-proxy-url`\n- `allow-collect-device-identifiers`\n- `allow-set-adjust-id`\n- `allow-set-appsflyer-id`\n- `allow-set-fb-anonymous-id`\n- `allow-set-mparticle-id`\n- `allow-set-clever-tap-id`\n- `allow-set-mixpanel-distinct-id`\n- `allow-set-firebase-app-instance-id`\n- `allow-set-onesignal-id`\n- `allow-set-onesignal-user-id`\n- `allow-set-singular-device-id`\n- `allow-set-airship-channel-id`\n- `allow-set-media-source`\n- `allow-set-campaign`\n- `allow-set-ad-group`\n- `allow-set-ad`\n- `allow-set-keyword`\n- `allow-set-creative`\n- `allow-can-make-payments`\n- `allow-begin-refund-request-for-active-entitlement`\n- `allow-begin-refund-request-for-entitlement`\n- `allow-begin-refund-request-for-product`\n- `allow-show-in-app-messages`\n- `allow-is-configured`\n- `allow-override-preferred-ui-locale`\n- `allow-track-custom-paywall-impression`"
+        }
+      ]
+    }
+  }
+}

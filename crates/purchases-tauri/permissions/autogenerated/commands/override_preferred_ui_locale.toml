@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-override-preferred-ui-locale"
+description = "Enables the override_preferred_ui_locale command without any pre-configured scope."
+commands.allow = ["override_preferred_ui_locale"]
+
+[[permission]]
+identifier = "deny-override-preferred-ui-locale"
+description = "Denies the override_preferred_ui_locale command without any pre-configured scope."
+commands.deny = ["override_preferred_ui_locale"]

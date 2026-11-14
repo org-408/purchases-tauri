@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-set-airship-channel-id"
+description = "Enables the set_airship_channel_id command without any pre-configured scope."
+commands.allow = ["set_airship_channel_id"]
+
+[[permission]]
+identifier = "deny-set-airship-channel-id"
+description = "Denies the set_airship_channel_id command without any pre-configured scope."
+commands.deny = ["set_airship_channel_id"]

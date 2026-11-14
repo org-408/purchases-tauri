@@ -1,0 +1,474 @@
+// purchases-capacitor-ui: src/index.ts
+//
+// Capacitor's registerPlugin becomes the plugin's Tauri commands (createNativePlugin), and Capacitor's plugin
+// listeners Tauri's plugin listeners (addPluginListener). The rest is purchases-capacitor-ui's.
+import { addPluginListener } from '@tauri-apps/api/core';
+import type { PluginListener } from '@tauri-apps/api/core';
+import { normalizePurchasesError } from '@revenuecat/purchases-typescript-internal-esm';
+import type { PurchasesError } from '@revenuecat/purchases-typescript-internal-esm';
+
+import { ExceptionCode, PurchasesTauriException, getPlatform, invokeCommand } from './bridge.js';
+import { COMMANDS } from './commands.js';
+import type {
+  CheckpointParams,
+  CheckpointResult,
+  PaywallListener,
+  PaywallPresentationConfiguration,
+  PaywallResult,
+  PresentPaywallIfNeededOptions,
+  PresentPaywallOptions,
+  PurchaseLogic,
+  PurchaseLogicResult,
+  RevenueCatUIPlugin,
+} from './definitions.js';
+import {
+  FLOW_PRESENTATION_MODE,
+  IOS_PAYWALL_PRESENTATION_STYLE,
+  ANDROID_PAYWALL_PRESENTATION_STYLE,
+  PURCHASE_LOGIC_RESULT,
+} from './definitions.js';
+import type { PluginListenerHandle } from './web-plugin.js';
+import { RevenueCatUIWeb } from './web.js';
+
+/**
+ * Internal native plugin interface with native-only methods and events.
+ * This is not exported to consumers.
+ */
+interface RevenueCatUINativePlugin {
+  checkpoint(options: {
+    identifier: string;
+    callId: string;
+    customVariables?: Record<string, string | number | boolean>;
+    presentationMode: FLOW_PRESENTATION_MODE;
+  }): Promise<void>;
+  presentPaywall(options: {
+    offering?: any;
+    useFullScreenPresentation?: boolean;
+    displayCloseButton?: boolean;
+    hasPaywallListener?: boolean;
+    hasPurchaseLogic?: boolean;
+    customVariables?: Record<string, string | number | boolean>;
+  }): Promise<PaywallResult>;
+  presentPaywallIfNeeded(options: {
+    offering?: any;
+    useFullScreenPresentation?: boolean;
+    displayCloseButton?: boolean;
+    requiredEntitlementIdentifier: string;
+    hasPaywallListener?: boolean;
+    hasPurchaseLogic?: boolean;
+    customVariables?: Record<string, string | number | boolean>;
+  }): Promise<PaywallResult>;
+  presentCustomerCenter(): Promise<void>;
+  setMockWebResults?(options: { shouldMockWebResults: boolean }): Promise<void>;
+
+  resumePurchaseInitiated(options: { requestId: string; shouldProceed: boolean }): Promise<void>;
+  resumePurchaseLogicPurchase(options: {
+    requestId: string;
+    result: string;
+    error?: { code?: string; message?: string };
+  }): Promise<void>;
+  resumePurchaseLogicRestore(options: {
+    requestId: string;
+    result: string;
+    error?: { code?: string; message?: string };
+  }): Promise<void>;
+
+  addListener(eventName: string, listener: (data: any) => void): Promise<PluginListenerHandle>;
+  removeAllListeners(): Promise<void>;
+}
+
+const PLUGIN = 'purchases-tauri-ui';
+
+function createNativePlugin(): RevenueCatUINativePlugin {
+  const listeners = new Set<PluginListener>();
+  const call =
+    <T>(command: string) =>
+    (options?: unknown) =>
+      invokeCommand<T>(PLUGIN, command, options);
+  const done =
+    <T>(command: string) =>
+    async (options?: unknown) => {
+      await invokeCommand<T>(PLUGIN, command, options);
+    };
+  return {
+    checkpoint: done(COMMANDS.checkpoint),
+    presentPaywall: call<PaywallResult>(COMMANDS.presentPaywall),
+    presentPaywallIfNeeded: call<PaywallResult>(COMMANDS.presentPaywallIfNeeded),
+    presentCustomerCenter: done(COMMANDS.presentCustomerCenter),
+    // Capacitor rejects a method the native plugin does not register
+    setMockWebResults: async () => {
+      throw new PurchasesTauriException(
+        `"RevenueCatUI.setMockWebResults()" is not implemented on ${getPlatform()}`,
+        ExceptionCode.Unimplemented,
+      );
+    },
+    resumePurchaseInitiated: done(COMMANDS.resumePurchaseInitiated),
+    resumePurchaseLogicPurchase: done(COMMANDS.resumePurchaseLogicPurchase),
+    resumePurchaseLogicRestore: done(COMMANDS.resumePurchaseLogicRestore),
+    async addListener(eventName: string, listener: (data: any) => void): Promise<PluginListenerHandle> {
+      const registered = await addPluginListener(PLUGIN, eventName, listener);
+      listeners.add(registered);
+      return {
+        remove: async () => {
+          listeners.delete(registered);
+          await registered.unregister();
+        },
+      };
+    },
+    async removeAllListeners(): Promise<void> {
+      const all = [...listeners];
+      listeners.clear();
+      await Promise.all(all.map((registered) => registered.unregister()));
+    },
+  };
+}
+
+let native: RevenueCatUINativePlugin | undefined;
+let web: RevenueCatUINativePlugin | undefined;
+
+/** The native plugin on iOS and Android, the web stand-in elsewhere (Capacitor's registerPlugin with `web`) */
+const nativePlugin = new Proxy({} as RevenueCatUINativePlugin, {
+  get(_target, prop) {
+    const target =
+      getPlatform() === 'web'
+        ? (web ??= new RevenueCatUIWeb() as unknown as RevenueCatUINativePlugin)
+        : (native ??= createNativePlugin());
+    const value = Reflect.get(target, prop);
+    return typeof value === 'function' ? value.bind(target) : value;
+  },
+});
+
+function assertValidPresentationConfiguration(
+  config: unknown,
+): asserts config is PaywallPresentationConfiguration | undefined {
+  if (config === undefined) {
+    return;
+  }
+  if (typeof config !== 'object' || config === null) {
+    throw new Error(`Invalid presentationConfiguration: expected an object or undefined.`);
+  }
+  const { ios, android } = config as Record<string, unknown>;
+  const validIos = Object.values(IOS_PAYWALL_PRESENTATION_STYLE) as string[];
+  const validAndroid = Object.values(ANDROID_PAYWALL_PRESENTATION_STYLE) as string[];
+  if (ios !== undefined && !validIos.includes(ios as string)) {
+    throw new Error(`Invalid presentationConfiguration.ios "${String(ios)}". Expected one of: ${validIos.join(', ')}.`);
+  }
+  if (android !== undefined && !validAndroid.includes(android as string)) {
+    throw new Error(
+      `Invalid presentationConfiguration.android "${String(android)}". Expected one of: ${validAndroid.join(', ')}.`,
+    );
+  }
+}
+
+function resolveNativePresentationOptions(config?: PaywallPresentationConfiguration): {
+  useFullScreenPresentation?: boolean;
+} {
+  if (!config) {
+    return {};
+  }
+  // iOS full-screen takes precedence as the flag that the native bridge understands
+  if (config.ios === IOS_PAYWALL_PRESENTATION_STYLE.FULL_SCREEN) {
+    return { useFullScreenPresentation: true };
+  }
+  return {};
+}
+
+function serializeResultForNative(result: PurchaseLogicResult): {
+  result: string;
+  error?: { code?: string; message?: string };
+} {
+  if (result.result === PURCHASE_LOGIC_RESULT.ERROR && 'error' in result && result.error) {
+    return {
+      result: result.result,
+      error: {
+        code: result.error.code,
+        message: result.error.message,
+      },
+    };
+  }
+  return { result: result.result };
+}
+
+async function presentWithListenerSupport(
+  nativeMethod: (options: any) => Promise<PaywallResult>,
+  options: any,
+  listener?: PaywallListener,
+  purchaseLogic?: PurchaseLogic,
+): Promise<PaywallResult> {
+  const handles: PluginListenerHandle[] = [];
+
+  try {
+    // Register PaywallListener event handlers
+    if (listener) {
+      if (listener.onPurchaseStarted) {
+        const cb = listener.onPurchaseStarted;
+        handles.push(
+          await nativePlugin.addListener('onPurchaseStarted', (data: any) => {
+            cb({ packageBeingPurchased: data.packageBeingPurchased ?? data });
+          }),
+        );
+      }
+      if (listener.onPurchaseCompleted) {
+        const cb = listener.onPurchaseCompleted;
+        handles.push(
+          await nativePlugin.addListener('onPurchaseCompleted', (data: any) => {
+            cb({
+              customerInfo: data.customerInfo,
+              storeTransaction: data.storeTransaction,
+            });
+          }),
+        );
+      }
+      if (listener.onPurchaseError) {
+        const cb = listener.onPurchaseError;
+        handles.push(
+          await nativePlugin.addListener('onPurchaseError', (data: any) => {
+            cb({ error: normalizePurchasesError(data.error ?? data) as PurchasesError });
+          }),
+        );
+      }
+      if (listener.onPurchaseCancelled) {
+        const cb = listener.onPurchaseCancelled;
+        handles.push(
+          await nativePlugin.addListener('onPurchaseCancelled', () => {
+            cb();
+          }),
+        );
+      }
+      if (listener.onRestoreStarted) {
+        const cb = listener.onRestoreStarted;
+        handles.push(
+          await nativePlugin.addListener('onRestoreStarted', () => {
+            cb();
+          }),
+        );
+      }
+      if (listener.onRestoreCompleted) {
+        const cb = listener.onRestoreCompleted;
+        handles.push(
+          await nativePlugin.addListener('onRestoreCompleted', (data: any) => {
+            cb({ customerInfo: data.customerInfo ?? data });
+          }),
+        );
+      }
+      if (listener.onRestoreError) {
+        const cb = listener.onRestoreError;
+        handles.push(
+          await nativePlugin.addListener('onRestoreError', (data: any) => {
+            cb({ error: normalizePurchasesError(data.error ?? data) as PurchasesError });
+          }),
+        );
+      }
+      if (listener.onWebCheckoutOpened) {
+        const cb = listener.onWebCheckoutOpened;
+        handles.push(
+          await nativePlugin.addListener('onWebCheckoutOpened', () => {
+            cb();
+          }),
+        );
+      }
+      if (listener.onUrlOpened) {
+        const cb = listener.onUrlOpened;
+        handles.push(
+          await nativePlugin.addListener('onUrlOpened', (data: any) => {
+            cb({ url: data.url });
+          }),
+        );
+      }
+      if (listener.onInteraction) {
+        handles.push(await nativePlugin.addListener('onInteraction', listener.onInteraction));
+      }
+    }
+
+    // Always register onPurchaseInitiated so we auto-resume when the user
+    // doesn't provide an onPurchaseInitiated callback — otherwise the
+    // purchase flow hangs waiting for a resume that never comes.
+    // This must be outside the `if (listener)` block because the native
+    // delegate adapter always fires this event (even with purchaseLogic only).
+    const onPurchaseInitiatedCb = listener?.onPurchaseInitiated;
+    handles.push(
+      await nativePlugin.addListener('onPurchaseInitiated', (data: any) => {
+        const requestId: string = data.requestId;
+        const packageBeingPurchased = data.package ?? data.packageBeingPurchased;
+        if (onPurchaseInitiatedCb) {
+          onPurchaseInitiatedCb({
+            packageBeingPurchased,
+            resumable: {
+              resume(shouldProceed = true) {
+                nativePlugin.resumePurchaseInitiated({ requestId, shouldProceed });
+              },
+            },
+          });
+        } else {
+          // No callback provided — auto-proceed with the purchase.
+          nativePlugin.resumePurchaseInitiated({ requestId, shouldProceed: true });
+        }
+      }),
+    );
+
+    // Register PurchaseLogic event handlers
+    if (purchaseLogic) {
+      handles.push(
+        await nativePlugin.addListener('onPerformPurchaseRequest', async (data: any) => {
+          const requestId: string = data.requestId;
+          const packageToPurchase = data.package ?? data.packageBeingPurchased ?? data.packageToPurchase;
+          try {
+            const result = await purchaseLogic.performPurchase({ packageToPurchase });
+            await nativePlugin.resumePurchaseLogicPurchase({
+              requestId,
+              ...serializeResultForNative(result),
+            });
+          } catch (e: any) {
+            await nativePlugin.resumePurchaseLogicPurchase({
+              requestId,
+              result: PURCHASE_LOGIC_RESULT.ERROR,
+              error: { message: e?.message ?? 'Unknown error' },
+            });
+          }
+        }),
+      );
+      handles.push(
+        await nativePlugin.addListener('onPerformRestoreRequest', async (data: any) => {
+          const requestId: string = data.requestId;
+          try {
+            const result = await purchaseLogic.performRestore();
+            await nativePlugin.resumePurchaseLogicRestore({
+              requestId,
+              ...serializeResultForNative(result),
+            });
+          } catch (e: any) {
+            await nativePlugin.resumePurchaseLogicRestore({
+              requestId,
+              result: PURCHASE_LOGIC_RESULT.ERROR,
+              error: { message: e?.message ?? 'Unknown error' },
+            });
+          }
+        }),
+      );
+    }
+
+    // Call native with serializable-only options
+    const nativeOptions = {
+      ...options,
+      hasPaywallListener: !!listener,
+      hasPurchaseLogic: !!purchaseLogic,
+    };
+    // Remove non-serializable fields
+    delete nativeOptions.listener;
+    delete nativeOptions.purchaseLogic;
+
+    return await nativeMethod(nativeOptions);
+  } finally {
+    // Clean up all registered listeners
+    for (const handle of handles) {
+      await handle.remove();
+    }
+  }
+}
+
+const checkpointCallIdPrefix = `${Date.now()}-${Math.random()}`;
+let nextCheckpointCallId = 0;
+
+const RevenueCatUI: RevenueCatUIPlugin = {
+  async checkpoint(
+    identifier: string,
+    onPassed: (result: CheckpointResult) => void,
+    params: CheckpointParams = {},
+  ): Promise<() => Promise<void>> {
+    if (getPlatform() !== 'ios' && getPlatform() !== 'android') {
+      throw new Error('[RevenueCatUI] Checkpoints require a native iOS or Android build.');
+    }
+    const callId = `${checkpointCallIdPrefix}-${++nextCheckpointCallId}`;
+    let active = true;
+    let removal: Promise<void> | undefined;
+    // Register before starting: an unconfigured checkpoint identifier may pass immediately.
+    const handle = await nativePlugin.addListener(
+      'checkpointPassed',
+      (event: { callId: string; result: CheckpointResult }) => {
+        if (!active || event.callId !== callId) return;
+        active = false;
+        removal = handle.remove();
+        void removal.catch((error) => console.warn('[RevenueCatUI] Failed to remove checkpoint listener:', error));
+        onPassed(event.result);
+      },
+    );
+    const remove = (): Promise<void> => {
+      active = false;
+      return (removal ??= handle.remove());
+    };
+    try {
+      await nativePlugin.checkpoint({
+        identifier,
+        callId,
+        ...(params.customVariables !== undefined ? { customVariables: params.customVariables } : {}),
+        presentationMode: params.presentationMode ?? FLOW_PRESENTATION_MODE.DEFAULT,
+      });
+    } catch (error) {
+      await remove().catch((cleanupError) =>
+        console.warn('[RevenueCatUI] Failed to remove checkpoint listener:', cleanupError),
+      );
+      throw error;
+    }
+    return remove;
+  },
+
+  async presentPaywall(options?: PresentPaywallOptions): Promise<PaywallResult> {
+    assertValidPresentationConfiguration(options?.presentationConfiguration);
+
+    const { presentationConfiguration, listener, purchaseLogic, ...rest } = options ?? {};
+    const nativeOpts = {
+      ...rest,
+      ...resolveNativePresentationOptions(presentationConfiguration),
+    };
+
+    if (!listener && !purchaseLogic) {
+      return nativePlugin.presentPaywall(nativeOpts);
+    }
+
+    return presentWithListenerSupport((opts) => nativePlugin.presentPaywall(opts), nativeOpts, listener, purchaseLogic);
+  },
+
+  async presentPaywallIfNeeded(options: PresentPaywallIfNeededOptions): Promise<PaywallResult> {
+    assertValidPresentationConfiguration(options?.presentationConfiguration);
+
+    const { presentationConfiguration, listener, purchaseLogic, ...rest } = options;
+    const nativeOpts = {
+      ...rest,
+      ...resolveNativePresentationOptions(presentationConfiguration),
+    };
+
+    if (!listener && !purchaseLogic) {
+      return nativePlugin.presentPaywallIfNeeded(nativeOpts);
+    }
+
+    return presentWithListenerSupport(
+      (opts) => nativePlugin.presentPaywallIfNeeded(opts),
+      nativeOpts,
+      listener,
+      purchaseLogic,
+    );
+  },
+
+  async presentCustomerCenter(): Promise<void> {
+    return nativePlugin.presentCustomerCenter();
+  },
+
+  // Capacitor's plugin always has the method (its proxy hands one back for any name), so it is always set
+  async setMockWebResults(options: { shouldMockWebResults: boolean }): Promise<void> {
+    return nativePlugin.setMockWebResults!(options);
+  },
+
+  addListener(eventName: 'paywallDisplayed' | 'paywallDismissed', listener: () => void): Promise<PluginListenerHandle> {
+    return nativePlugin.addListener(eventName, listener);
+  },
+
+  removeAllListeners(): Promise<void> {
+    return nativePlugin.removeAllListeners();
+  },
+};
+
+export * from './definitions.js';
+export { ExceptionCode, PurchasesTauriException } from './bridge.js';
+export type { PluginListenerHandle } from './web-plugin.js';
+export { PAYWALL_RESULT } from '@revenuecat/purchases-typescript-internal-esm';
+export { RevenueCatUI };

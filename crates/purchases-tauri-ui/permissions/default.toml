@@ -1,0 +1,15 @@
+"$schema" = "schemas/schema.json"
+
+[default]
+description = "Every command: all of purchases-capacitor-ui's API, as the Capacitor plugin exposes it, and the paywall's events"
+permissions = [
+  "allow-checkpoint",
+  "allow-present-paywall",
+  "allow-present-paywall-if-needed",
+  "allow-present-customer-center",
+  "allow-resume-purchase-initiated",
+  "allow-resume-purchase-logic-purchase",
+  "allow-resume-purchase-logic-restore",
+  "allow-register-listener",
+  "allow-remove-listener",
+]

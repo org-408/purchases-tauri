@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-set-clever-tap-id"
+description = "Enables the set_clever_tap_id command without any pre-configured scope."
+commands.allow = ["set_clever_tap_id"]
+
+[[permission]]
+identifier = "deny-set-clever-tap-id"
+description = "Denies the set_clever_tap_id command without any pre-configured scope."
+commands.deny = ["set_clever_tap_id"]

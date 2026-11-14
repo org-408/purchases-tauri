@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-set-singular-device-id"
+description = "Enables the set_singular_device_id command without any pre-configured scope."
+commands.allow = ["set_singular_device_id"]
+
+[[permission]]
+identifier = "deny-set-singular-device-id"
+description = "Denies the set_singular_device_id command without any pre-configured scope."
+commands.deny = ["set_singular_device_id"]

@@ -1,0 +1,16 @@
+{
+  // purchases-capacitor's apitesters: the public API compiles as the Capacitor plugins' does (types only, no output)
+  "compilerOptions": {
+    "strict": true,
+    "esModuleInterop": true,
+    "lib": ["dom", "es2017"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "target": "es2017",
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "skipLibCheck": true,
+    "noEmit": true
+  },
+  "include": ["purchases-tauri/*.ts", "purchases-tauri-ui/*.ts"]
+}

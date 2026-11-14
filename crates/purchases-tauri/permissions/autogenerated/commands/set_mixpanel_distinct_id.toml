@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-set-mixpanel-distinct-id"
+description = "Enables the set_mixpanel_distinct_id command without any pre-configured scope."
+commands.allow = ["set_mixpanel_distinct_id"]
+
+[[permission]]
+identifier = "deny-set-mixpanel-distinct-id"
+description = "Denies the set_mixpanel_distinct_id command without any pre-configured scope."
+commands.deny = ["set_mixpanel_distinct_id"]

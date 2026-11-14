@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-is-anonymous"
+description = "Enables the is_anonymous command without any pre-configured scope."
+commands.allow = ["is_anonymous"]
+
+[[permission]]
+identifier = "deny-is-anonymous"
+description = "Denies the is_anonymous command without any pre-configured scope."
+commands.deny = ["is_anonymous"]

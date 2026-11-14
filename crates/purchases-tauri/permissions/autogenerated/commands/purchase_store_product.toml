@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-purchase-store-product"
+description = "Enables the purchase_store_product command without any pre-configured scope."
+commands.allow = ["purchase_store_product"]
+
+[[permission]]
+identifier = "deny-purchase-store-product"
+description = "Denies the purchase_store_product command without any pre-configured scope."
+commands.deny = ["purchase_store_product"]

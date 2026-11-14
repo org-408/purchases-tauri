@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-set-simulates-ask-to-buy-in-sandbox"
+description = "Enables the set_simulates_ask_to_buy_in_sandbox command without any pre-configured scope."
+commands.allow = ["set_simulates_ask_to_buy_in_sandbox"]
+
+[[permission]]
+identifier = "deny-set-simulates-ask-to-buy-in-sandbox"
+description = "Denies the set_simulates_ask_to_buy_in_sandbox command without any pre-configured scope."
+commands.deny = ["set_simulates_ask_to_buy_in_sandbox"]

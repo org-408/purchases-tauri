@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-set-onesignal-id"
+description = "Enables the set_onesignal_id command without any pre-configured scope."
+commands.allow = ["set_onesignal_id"]
+
+[[permission]]
+identifier = "deny-set-onesignal-id"
+description = "Denies the set_onesignal_id command without any pre-configured scope."
+commands.deny = ["set_onesignal_id"]

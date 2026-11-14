@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-get-promotional-offer"
+description = "Enables the get_promotional_offer command without any pre-configured scope."
+commands.allow = ["get_promotional_offer"]
+
+[[permission]]
+identifier = "deny-get-promotional-offer"
+description = "Denies the get_promotional_offer command without any pre-configured scope."
+commands.deny = ["get_promotional_offer"]

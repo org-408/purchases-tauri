@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-sync-amazon-purchase"
+description = "Enables the sync_amazon_purchase command without any pre-configured scope."
+commands.allow = ["sync_amazon_purchase"]
+
+[[permission]]
+identifier = "deny-sync-amazon-purchase"
+description = "Denies the sync_amazon_purchase command without any pre-configured scope."
+commands.deny = ["sync_amazon_purchase"]

@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-resume-purchase-initiated"
+description = "Enables the resume_purchase_initiated command without any pre-configured scope."
+commands.allow = ["resume_purchase_initiated"]
+
+[[permission]]
+identifier = "deny-resume-purchase-initiated"
+description = "Denies the resume_purchase_initiated command without any pre-configured scope."
+commands.deny = ["resume_purchase_initiated"]

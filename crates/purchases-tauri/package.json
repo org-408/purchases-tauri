@@ -1,0 +1,42 @@
+{
+  "name": "purchases-tauri",
+  "version": "0.1.0",
+  "description": "RevenueCat for Tauri 2 on iOS and Android: a port of @revenuecat/purchases-capacitor on purchases-hybrid-common",
+  "license": "MIT",
+  "author": "org-408",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/org-408/purchases-tauri.git",
+    "directory": "crates/purchases-tauri"
+  },
+  "keywords": [
+    "tauri",
+    "tauri-plugin",
+    "revenuecat",
+    "in-app-purchases",
+    "subscriptions",
+    "ios",
+    "android"
+  ],
+  "type": "module",
+  "main": "./dist-js/index.js",
+  "types": "./dist-js/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist-js/index.d.ts",
+      "import": "./dist-js/index.js"
+    }
+  },
+  "files": [
+    "dist-js",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@revenuecat/purchases-typescript-internal-esm": "20.9.0",
+    "@tauri-apps/api": "^2.12.0"
+  }
+}

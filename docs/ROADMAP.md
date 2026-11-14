@@ -1,0 +1,29 @@
+# ROADMAP
+
+設計図は Fabloom の [T149-rc-on-tauri-mobile.md](https://github.com/org-408/fabloom/blob/develop/docs/desktop/plans/T149-rc-on-tauri-mobile.md)（§3 口の分析・§4 移植の作り・§5 試作）。Fabloom 側の作業は ROADMAP の T153。運用は [WORKFLOW.md](WORKFLOW.md)、移植で決めたことは [TECH-NOTES.md](TECH-NOTES.md)。
+
+## Phase 0: 移植して v0.1.0 を出す
+
+| #   | すること                                                                                                                                                                                                                                                                                                                   | 状態                                       |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| T1  | `purchases-tauri`: purchases-capacitor（main `2161977`）の 73 個の口を、Rust の命令・既定の許可・Swift・Kotlin・TS に写す。共通部品 20.9.0                                                                                                                                                                                 | ✅                                         |
+| T2  | `purchases-tauri-ui`: purchases-capacitor-ui の 7 個の口・ネイティブの 7 個・知らせ 15 種を写す                                                                                                                                                                                                                           | ✅                                         |
+| T3  | 試験: 抜けを見張る試験（`apiParity`）・Capacitor 版の試験の写し（TS 3・Swift 1・Kotlin 1・apitesters）・Rust の単体                                                                                                                                                                                                       | ✅                                         |
+| T4  | 試験用アプリ（`examples/purchase-tester`）で、Android（エミュレーター、Android 16）・iOS（シミュレーター、iOS 27）の主な口を通す。Android はペイウォールからの購入（ライセンステスター）・復元・Customer Center・店のエラーまで                                                                                          | ✅                                         |
+| T5  | README（英語）・ROADMAP・WORKFLOW・TECH-NOTES・CI・共通部品の版を上げる流れ                                                                                                                                                                                                                                                | ✅                                         |
+| T6  | `v0.1.0`                                                                                                                                                                                                                                                                                                                   | ✅                                         |
+| T7  | iOS の実機（サンドボックス）で購入・復元・ペイウォール・Customer Center を通す（シミュレーターはサンドボックスにサインインできない。T149 §5.7）。サンドボックスのアカウントのパスワードはユーザーが入れる                                                                                                                | 未（ユーザーの iPhone で）                 |
+
+## Phase 1: Fabloom が使う・公開する
+
+| #   | すること                                                                                                                                                                                                                                                              | 状態 |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| T8  | Fabloom が乗り換える: Tauri のモバイル化の後、`platform.ts` に `createStorePurchases(<purchases-tauri の Purchases>, 鍵)` を渡す（Fabloom の T153。このリポジトリの作業ではない）                                                                                     |      |
+| T9  | RC に `platformFlavor: "tauri"` の扱いを確かめる（知らない値をどう数えるか）                                                                                                                                                                                         |      |
+| T10 | iOS・Android を CI で組む（今は手元だけ。CI は Linux で Rust・TS。Mac の分は develop への push だけにする予定）。Maestro の e2e（purchases-capacitor の `e2e-tests/`）を写すか決める                                                                                 |      |
+| T11 | 公開: crates.io（`purchases-tauri`・`purchases-tauri-ui`。`Cargo.toml` の `publish = false` を外す）と npm。要望の受け方を決める。RC に公式の包みとして引き取ってもらう道も（T149 §6）                                                                               |      |
+| T12 | 共通部品の版を上げる PR を自動で作る流れ（`.github/workflows/update-hybrid-common.yml`）を、マージまで自動にするか決める。GITHUB_TOKEN で作った PR では CI が動かないので、App のトークンを使うか、人が CI を回す                                                     |      |
+
+## 版
+
+- v0.1.0（T1〜T6）: purchases-capacitor main `2161977`（14.1.0 の口）・purchases-hybrid-common 20.9.0（RevenueCat iOS 5.103.0・Android 11.3.0）

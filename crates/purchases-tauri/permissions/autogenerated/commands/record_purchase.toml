@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-record-purchase"
+description = "Enables the record_purchase command without any pre-configured scope."
+commands.allow = ["record_purchase"]
+
+[[permission]]
+identifier = "deny-record-purchase"
+description = "Denies the record_purchase command without any pre-configured scope."
+commands.deny = ["record_purchase"]

@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-set-ad-group"
+description = "Enables the set_ad_group command without any pre-configured scope."
+commands.allow = ["set_ad_group"]
+
+[[permission]]
+identifier = "deny-set-ad-group"
+description = "Denies the set_ad_group command without any pre-configured scope."
+commands.deny = ["set_ad_group"]
