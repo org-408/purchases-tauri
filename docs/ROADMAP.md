@@ -12,6 +12,7 @@
 | T4  | 試験用アプリ（`examples/purchase-tester`）で通す。Android（エミュレーター、Android 16）: 起動時の 68 手順・ペイウォールからの購入（ライセンステスターのテストカード）・ペイウォールの中の復元・復元・Customer Center・checkpoint・店のエラー（`6`・`22`）。iOS（シミュレーター、iOS 27）: 起動時の 66 手順・ペイウォール（購入の開始→キャンセル・中の復元）・Customer Center・checkpoint。iOS 実機（iPhone 17、開発用の署名）: 起動時の 66 手順（日本のストア）。途中で、iOS の資源の束がアプリに入らずペイウォールで落ちるのを見つけて直した（TECH-NOTES §9） | ✅ |
 | T5  | README（英語）・ROADMAP・WORKFLOW・TECH-NOTES・CI・共通部品の版を上げる流れ                                                                                                                                                                                                                                                | ✅                                         |
 | T6  | `v0.1.0`                                                                                                                                                                                                                                                                                                                   | ✅                                         |
+| T6b | `Package.swift` に macOS の下限（10.15）を足す。SwiftPM は全部の平台を確かめ、書かないと macOS 10.13 になり、共通部品（10.15）より低くて組めない（develop の CI の Xcode で発覚。手元の Xcode 27 では通っていた）。`v0.1.1` | ✅ |
 | T7  | iOS の実機（サンドボックス）で購入・復元・ペイウォール・Customer Center を通す（シミュレーターはサンドボックスにサインインできない。T149 §5.7）。試験用アプリはユーザーの iPhone に入れてあり、起動時の手順は通った。［buy］か［paywall］→ 購入で、サンドボックスのアカウント（`atelierflowlab+fabloom-sbx@gmail.com`）のパスワードはユーザーが入れる                                                                                                                | 未（ユーザーの iPhone で）                 |
 
 ## Phase 1: Fabloom が使う・公開する
@@ -26,4 +27,5 @@
 
 ## 版
 
+- v0.1.1（T6b）: iOS の Swift パッケージに macOS の下限
 - v0.1.0（T1〜T6）: purchases-capacitor main `2161977`（14.1.0 の口）・purchases-hybrid-common 20.9.0（RevenueCat iOS 5.103.0・Android 11.3.0）
