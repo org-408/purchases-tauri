@@ -21,7 +21,7 @@ name.
 - **Checked against upstream.** A test reads the installed Capacitor packages and fails if any of their methods is
   missing from the TypeScript API, the Rust commands, the permissions, the Swift plugin or the Kotlin plugin.
 
-Status: `v0.1.0`, not published to crates.io or npm yet. Tested on the iOS Simulator (iOS 27) and an Android emulator
+Status: `v0.1.1`, not published to crates.io or npm yet. Tested on the iOS Simulator (iOS 27) and an Android emulator
 (Android 16) with real RevenueCat offerings and Google Play test purchases (see [Testing](#testing)).
 
 This is not an official RevenueCat SDK.
@@ -44,14 +44,14 @@ Until the packages are published, use the git tag.
 ```toml
 # src-tauri/Cargo.toml
 [target.'cfg(any(target_os = "ios", target_os = "android"))'.dependencies]
-purchases-tauri = { git = "https://github.com/org-408/purchases-tauri", tag = "v0.1.0" }
-purchases-tauri-ui = { git = "https://github.com/org-408/purchases-tauri", tag = "v0.1.0" } # paywalls / Customer Center
+purchases-tauri = { git = "https://github.com/org-408/purchases-tauri", tag = "v0.1.1" }
+purchases-tauri-ui = { git = "https://github.com/org-408/purchases-tauri", tag = "v0.1.1" } # paywalls / Customer Center
 ```
 
 ```jsonc
 // package.json (pnpm reads a package in a subfolder of a git repository)
-"purchases-tauri": "git+https://github.com/org-408/purchases-tauri.git#v0.1.0&path:/crates/purchases-tauri",
-"purchases-tauri-ui": "git+https://github.com/org-408/purchases-tauri.git#v0.1.0&path:/crates/purchases-tauri-ui"
+"purchases-tauri": "git+https://github.com/org-408/purchases-tauri.git#v0.1.1&path:/crates/purchases-tauri",
+"purchases-tauri-ui": "git+https://github.com/org-408/purchases-tauri.git#v0.1.1&path:/crates/purchases-tauri-ui"
 ```
 
 The built JavaScript (`dist-js/`) is committed, so the npm packages need no build step.
