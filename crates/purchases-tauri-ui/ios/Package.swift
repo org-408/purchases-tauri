@@ -5,6 +5,8 @@ let package = Package(
     name: "purchases-tauri-ui",
     platforms: [
         .iOS(.v15),
+        // SwiftPM checks every platform: left out, macOS defaults to 10.13, below purchases-hybrid-common's 10.15
+        .macOS(.v10_15),
     ],
     products: [
         .library(name: "purchases-tauri-ui", type: .static, targets: ["purchases-tauri-ui"]),

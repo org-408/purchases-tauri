@@ -29,7 +29,9 @@ This is not an official RevenueCat SDK.
 ## Requirements
 
 - Tauri 2.12 or later
-- iOS 15 or later, Android 7.0 (API 24) or later
+- iOS 15 or later, Android 7.0 (API 24) or later. Set `bundle.iOS.minimumSystemVersion` to `"15.0"` or later in
+  `tauri.conf.json`: Tauri's default (14.0) is below what RevenueCat's paywalls and purchases-capacitor's code need,
+  and the Swift code does not compile for it
 - A RevenueCat project with the app's iOS and Android apps (their public SDK keys)
 
 On desktop and in a plain browser the TypeScript API answers like purchases-capacitor on the web: it rejects with
