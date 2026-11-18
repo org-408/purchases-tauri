@@ -11,6 +11,7 @@ import { Channel } from '@tauri-apps/api/core';
 import { normalizePurchasesError } from '@revenuecat/purchases-typescript-internal-esm';
 import { getPlatform, invokeCommand } from './bridge.js';
 import { COMMANDS } from './commands.js';
+import { resolveConfiguration } from './store.js';
 import { PurchasesWeb } from './web.js';
 const PLUGIN = 'purchases-tauri';
 /** The one method whose "nothing" is null (PurchasesOffering | null); Tauri's null is undefined for the others */
@@ -98,6 +99,10 @@ function getNativeTrackCustomPaywallImpressionOptions(options) {
     return nativeOptions;
 }
 function toNativeArgs(prop, args) {
+    if (prop === 'configure') {
+        // purchases-tauri's addition: the keys of every store, of which this device's is taken (store.ts)
+        return [resolveConfiguration(args[0])];
+    }
     if (prop !== 'trackCustomPaywallImpression') {
         return args;
     }
@@ -117,4 +122,5 @@ for (const method of Object.keys(COMMANDS)) {
 const Purchases = methods;
 export * from './definitions.js';
 export { ExceptionCode, PurchasesTauriException } from './bridge.js';
+export { apiKeyFor, getStore } from './store.js';
 export { Purchases };
