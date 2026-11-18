@@ -1,6 +1,7 @@
 # purchases-tauri
 
-Tauri 2 plugins for [RevenueCat](https://www.revenuecat.com/) on iOS and Android.
+Tauri 2 plugins for [RevenueCat](https://www.revenuecat.com/): the App Store and Google Play on iOS and Android, and
+RevenueCat Web Billing on desktop and in a browser, through one API.
 
 | Package              | Port of                                                                                 | What it does                                                    |
 | -------------------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
@@ -18,11 +19,17 @@ name.
   React Native and Flutter SDKs share, exactly as the Capacitor plugin calls it. Only the bridge differs: Capacitor's
   plugin call is Tauri's `Invoke`, and Rust passes each call through. Always on the latest release of the common layer
   (now 20.9.0, with RevenueCat iOS 5.103.0 and Android 11.3.0).
+- **One API on every platform, as React Native.** Off iOS and Android (a desktop webview, a plain browser) the same
+  `Purchases` answers in react-native-purchases' "browser mode": a port of its browser module buys with RevenueCat's
+  [Web Billing](https://www.revenuecat.com/docs/web/web-billing/overview) through RevenueCat's own
+  `purchases-js-hybrid-mappings` (the layer React Native and Flutter use on the web), which shows the purchase screen
+  over the page. The app does not branch on the platform; it passes the key of the store it runs on.
 - **Checked against upstream.** A test reads the installed Capacitor packages and fails if any of their methods is
   missing from the TypeScript API, the Rust commands, the permissions, the Swift plugin or the Kotlin plugin.
 
-Status: `v0.1.1`, not published to crates.io or npm yet. Tested on the iOS Simulator (iOS 27) and an Android emulator
-(Android 16) with real RevenueCat offerings and Google Play test purchases (see [Testing](#testing)).
+Status: `v0.2.0`, not published to crates.io or npm yet. Tested on the iOS Simulator (iOS 27) and an Android emulator
+(Android 16) with real RevenueCat offerings and Google Play test purchases (see [Testing](#testing)). The browser
+mode has unit tests; its first app is Fabloom's desktop app (macOS, Web Billing sandbox).
 
 This is not an official RevenueCat SDK.
 
@@ -32,10 +39,11 @@ This is not an official RevenueCat SDK.
 - iOS 15 or later, Android 7.0 (API 24) or later. Set `bundle.iOS.minimumSystemVersion` to `"15.0"` or later in
   `tauri.conf.json`: Tauri's default (14.0) is below what RevenueCat's paywalls and purchases-capacitor's code need,
   and the Swift code does not compile for it
-- A RevenueCat project with the app's iOS and Android apps (their public SDK keys)
+- A RevenueCat project with the app's iOS and Android apps, and a Web Billing app for desktop and the web (their
+  public SDK keys: `appl_…`, `goog_…`, `rcb_…`)
 
-On desktop and in a plain browser the TypeScript API answers like purchases-capacitor on the web: it rejects with
-`Web not supported in this plugin.` unless you turn on `setMockWebResults` (handy for UI tests).
+On desktop and in a plain browser the plugin answers in browser mode (above). Turn on `setMockWebResults` to get
+purchases-capacitor's web stand-in instead (fixed results, handy for UI tests).
 
 ## Install
 
@@ -43,27 +51,26 @@ Until the packages are published, use the git tag.
 
 ```toml
 # src-tauri/Cargo.toml
-[target.'cfg(any(target_os = "ios", target_os = "android"))'.dependencies]
-purchases-tauri = { git = "https://github.com/org-408/purchases-tauri", tag = "v0.1.1" }
-purchases-tauri-ui = { git = "https://github.com/org-408/purchases-tauri", tag = "v0.1.1" } # paywalls / Customer Center
+[dependencies]
+purchases-tauri = { git = "https://github.com/org-408/purchases-tauri", tag = "v0.2.0" }
+purchases-tauri-ui = { git = "https://github.com/org-408/purchases-tauri", tag = "v0.2.0" } # paywalls / Customer Center
 ```
 
 ```jsonc
 // package.json (pnpm reads a package in a subfolder of a git repository)
-"purchases-tauri": "git+https://github.com/org-408/purchases-tauri.git#v0.1.1&path:/crates/purchases-tauri",
-"purchases-tauri-ui": "git+https://github.com/org-408/purchases-tauri.git#v0.1.1&path:/crates/purchases-tauri-ui"
+"purchases-tauri": "git+https://github.com/org-408/purchases-tauri.git#v0.2.0&path:/crates/purchases-tauri",
+"purchases-tauri-ui": "git+https://github.com/org-408/purchases-tauri.git#v0.2.0&path:/crates/purchases-tauri-ui"
 ```
 
 The built JavaScript (`dist-js/`) is committed, so the npm packages need no build step.
 
-Register the plugins (the UI plugin presents RevenueCat's screens, so it needs `purchases-tauri` too):
+Register the plugins on every target (the UI plugin presents RevenueCat's screens, so it needs `purchases-tauri` too).
+On desktop the Rust side does nothing; the page answers in browser mode:
 
 ```rust
-let builder = tauri::Builder::default();
-#[cfg(mobile)]
-let builder = builder
+tauri::Builder::default()
   .plugin(purchases_tauri::init())
-  .plugin(purchases_tauri_ui::init());
+  .plugin(purchases_tauri_ui::init())
 ```
 
 And allow their commands in a capability (`src-tauri/capabilities/*.json`). `default` allows every command, as the
@@ -73,7 +80,6 @@ Capacitor plugins expose every method:
 { "permissions": ["core:default", "purchases-tauri:default", "purchases-tauri-ui:default"] }
 ```
 
-If a capability is shared with desktop, put these in a capability with `"platforms": ["iOS", "android"]`.
 
 ## Use
 
@@ -86,7 +92,8 @@ import { LOG_LEVEL, Purchases, type PurchasesError } from 'purchases-tauri';
 import { PAYWALL_RESULT, RevenueCatUI } from 'purchases-tauri-ui';
 
 await Purchases.setLogLevel({ level: LOG_LEVEL.DEBUG });
-await Purchases.configure({ apiKey: isAndroid ? 'goog_...' : 'appl_...', appUserID: 'user-123' });
+// The key of the store the app runs on: App Store, Google Play, or Web Billing on desktop and the web
+await Purchases.configure({ apiKey: isIOS ? 'appl_...' : isAndroid ? 'goog_...' : 'rcb_...', appUserID: 'user-123' });
 
 const { current } = await Purchases.getOfferings();
 try {
@@ -124,6 +131,12 @@ They are small and listed in [docs/TECH-NOTES.md](docs/TECH-NOTES.md). The ones 
 - `RevenueCatUI.setMockWebResults` rejects with `UNIMPLEMENTED` on iOS and Android (as Capacitor does for a method its
   native plugin does not register).
 - `platformFlavor` (what the SDK reports to RevenueCat) is `tauri`.
+- Off iOS and Android the plugin answers in browser mode, where purchases-capacitor has only its web stand-in. As in
+  react-native-purchases' browser mode: restoring reads the customer again, intro eligibility is unknown, the
+  customer info listener is kept but not called, RevenueCat's success screen shows after a purchase, and the methods
+  with no meaning on the web reject with `UNIMPLEMENTED`. Unlike it: `purchaseSubscriptionOption` buys (the option goes
+  to Web Billing as `optionIdentifier`), and `overridePreferredUILocale` and `setEmail` set the purchase screen's
+  language and email. `purchases-tauri-ui` has no browser mode yet.
 
 ## How it works
 
@@ -133,6 +146,10 @@ Rust                 get_offerings command                           passes the 
 Swift / Kotlin       PurchasesPlugin.getOfferings                    purchases-capacitor's code on Tauri's Invoke
 RevenueCat           CommonFunctionality.getOfferings / getOfferings purchases-hybrid-common → RevenueCat's iOS / Android SDK
 ```
+
+Off iOS and Android, `guest-js/index.ts` hands the call to `guest-js/browser.ts` (loaded on first use, so
+purchases-js stays out of the app's main bundle), which calls `PurchasesCommon` from
+`@revenuecat/purchases-js-hybrid-mappings` (the same release as `purchases-hybrid-common`).
 
 A rejection travels back as a marked result (`__purchasesTauriStoreError`) because Tauri's bridges drop the `data` of
 a rejection, where RevenueCat's error details are; Rust turns it back into `{ code, message, data }`.

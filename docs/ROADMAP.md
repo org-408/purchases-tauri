@@ -24,8 +24,10 @@
 | T10 | iOS・Android を CI で組む（今は手元だけ。CI は Linux で Rust・TS。Mac の分は develop への push だけにする予定）。Maestro の e2e（purchases-capacitor の `e2e-tests/`）を写すか決める                                                                                 |      |
 | T11 | 公開: crates.io（`purchases-tauri`・`purchases-tauri-ui`。`Cargo.toml` の `publish = false` を外す）と npm。要望の受け方を決める。RC に公式の包みとして引き取ってもらう道も（T149 §6）                                                                               |      |
 | T12 | 共通部品の版を上げる PR を自動で作る流れ（`.github/workflows/update-hybrid-common.yml`）を、マージまで自動にするか決める。GITHUB_TOKEN で作った PR では CI が動かないので、App のトークンを使うか、人が CI を回す                                                     |      |
+| T13 | PC・ブラウザでも本物で答える（#4）: react-native-purchases の browser mode（`src/browser/nativeModule.ts`）を Capacitor 版の口の形に写す（`guest-js/browser.ts`）。`purchaseSubscriptionOption`・言語・メールは RN と違えて通す。Fabloom T154 の D2 案 1（2026-11-18） | v0.2.0 |
 
 ## 版
 
+- v0.2.0（T13）: PC・ブラウザで browser mode（RevenueCat Web Billing。purchases-js-hybrid-mappings 20.9.0）
 - v0.1.1（T6b）: iOS の Swift パッケージに macOS の下限
 - v0.1.0（T1〜T6）: purchases-capacitor main `2161977`（14.1.0 の口）・purchases-hybrid-common 20.9.0（RevenueCat iOS 5.103.0・Android 11.3.0）

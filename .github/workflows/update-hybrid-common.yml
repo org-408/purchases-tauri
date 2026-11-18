@@ -31,15 +31,17 @@ jobs:
           current=$(sed -n 's/.*purchases-hybrid-common.git", exact: "\([0-9.]*\)".*/\1/p' crates/purchases-tauri/ios/Package.swift)
           echo "current $current, latest $latest"
           if [ -z "$latest" ] || [ "$latest" = "$current" ]; then exit 0; fi
-          if ! npm view "@revenuecat/purchases-typescript-internal-esm@$latest" version >/dev/null 2>&1; then
-            echo "the TypeScript types $latest are not on npm yet"; exit 0
-          fi
+          for pkg in purchases-typescript-internal-esm purchases-js-hybrid-mappings; do
+            if ! npm view "@revenuecat/$pkg@$latest" version >/dev/null 2>&1; then
+              echo "@revenuecat/$pkg $latest is not on npm yet"; exit 0
+            fi
+          done
           branch="chore/purchases-hybrid-common-$latest"
           if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then echo "$branch exists"; exit 0; fi
           for f in crates/purchases-tauri/ios/Package.swift crates/purchases-tauri-ui/ios/Package.swift \
                    crates/purchases-tauri/android/build.gradle.kts crates/purchases-tauri-ui/android/build.gradle.kts \
                    crates/purchases-tauri/package.json crates/purchases-tauri-ui/package.json; do
-            sed -i "s/purchases-hybrid-common\(-ui\)\?:$current/purchases-hybrid-common\1:$latest/; s/purchases-hybrid-common.git\", exact: \"$current\"/purchases-hybrid-common.git\", exact: \"$latest\"/; s/\"@revenuecat\/purchases-typescript-internal-esm\": \"$current\"/\"@revenuecat\/purchases-typescript-internal-esm\": \"$latest\"/" "$f"
+            sed -i "s/purchases-hybrid-common\(-ui\)\?:$current/purchases-hybrid-common\1:$latest/; s/purchases-hybrid-common.git\", exact: \"$current\"/purchases-hybrid-common.git\", exact: \"$latest\"/; s/\"@revenuecat\/purchases-typescript-internal-esm\": \"$current\"/\"@revenuecat\/purchases-typescript-internal-esm\": \"$latest\"/; s/\"@revenuecat\/purchases-js-hybrid-mappings\": \"$current\"/\"@revenuecat\/purchases-js-hybrid-mappings\": \"$latest\"/" "$f"
           done
           npm install --package-lock-only --ignore-scripts
           git config user.name "github-actions[bot]"

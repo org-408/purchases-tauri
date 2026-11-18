@@ -1,8 +1,12 @@
 // purchases-capacitor: src/index.ts
 //
 // Capacitor's registerPlugin becomes the plugin's Tauri commands (createNativePlugin), and its callbacks
-// (addCustomerInfoUpdateListener, setLogHandler) Tauri channels. The rest is purchases-capacitor's: off iOS and
-// Android the web stand-in answers, and rejections are filled in to PurchasesError.
+// (addCustomerInfoUpdateListener, setLogHandler) Tauri channels. Rejections are filled in to PurchasesError, as
+// purchases-capacitor does.
+//
+// Off iOS and Android (a PC's webview, a plain browser) it answers as react-native-purchases' "browser mode": the
+// browser module (browser.ts) buys with RevenueCat's Web Billing through purchases-js-hybrid-mappings. Only with
+// setMockWebResults turned on does purchases-capacitor's web stand-in (web.ts) answer instead, for UI tests.
 import { Channel } from '@tauri-apps/api/core';
 import { normalizePurchasesError } from '@revenuecat/purchases-typescript-internal-esm';
 import type {
@@ -54,14 +58,29 @@ function createNativePlugin(): PurchasesPlugin {
 }
 
 let native: PurchasesPlugin | undefined;
-let web: PurchasesPlugin | undefined;
+let web: PurchasesWeb | undefined;
+let browser: Promise<PurchasesPlugin> | undefined;
+let mockWebResults = false;
 
-/** The native plugin on iOS and Android, the web stand-in elsewhere (Capacitor's registerPlugin with `web`) */
-function implementation(): Methods {
-  if (getPlatform() === 'web') {
+/**
+ * The native plugin on iOS and Android. Elsewhere the browser module (react-native-purchases' shouldUseBrowserMode),
+ * loaded on first use so that purchases-js stays out of an app's main bundle; or the stand-in while mocking
+ */
+async function implementation(): Promise<Methods> {
+  if (getPlatform() !== 'web') {
+    return (native ??= createNativePlugin()) as unknown as Methods;
+  }
+  if (mockWebResults) {
     return (web ??= new PurchasesWeb()) as unknown as Methods;
   }
-  return (native ??= createNativePlugin()) as unknown as Methods;
+  browser ??= import('./browser.js').then(({ PurchasesBrowser }) => new PurchasesBrowser());
+  return (await browser) as unknown as Methods;
+}
+
+/** setMockWebResults off iOS and Android: switches between the browser module and the stand-in */
+function setMockWebResults(options: { shouldMockWebResults: boolean }): Promise<void> {
+  mockWebResults = options.shouldMockWebResults;
+  return (web ??= new PurchasesWeb()).setMockWebResults(options);
 }
 
 function normalizeRejection(result: unknown): unknown {
@@ -116,8 +135,11 @@ function toNativeArgs(prop: string, args: unknown[]): unknown[] {
 const methods: Methods = {};
 for (const method of Object.keys(COMMANDS)) {
   const call = (...args: unknown[]) => {
-    const target = implementation();
-    const result = normalizeRejection(target[method]!.apply(target, toNativeArgs(method, args)));
+    const result = normalizeRejection(
+      method === 'setMockWebResults' && getPlatform() === 'web'
+        ? setMockWebResults(args[0] as { shouldMockWebResults: boolean })
+        : implementation().then((target) => target[method]!.apply(target, toNativeArgs(method, args))),
+    );
     return method === 'redeemWebPurchase' ? normalizeRedemptionError(result) : result;
   };
   Object.defineProperty(call, 'name', { value: method, writable: false, configurable: false });
