@@ -19,6 +19,8 @@ import type {
 import { getPlatform, invokeCommand } from './bridge.js';
 import { COMMANDS } from './commands.js';
 import type { PurchasesPlugin, TrackCustomPaywallImpressionOptions } from './definitions.js';
+import { resolveConfiguration } from './store.js';
+import type { TauriPurchasesConfiguration } from './store.js';
 import { PurchasesWeb } from './web.js';
 
 const PLUGIN = 'purchases-tauri';
@@ -126,6 +128,10 @@ function getNativeTrackCustomPaywallImpressionOptions(
 }
 
 function toNativeArgs(prop: string, args: unknown[]): unknown[] {
+  if (prop === 'configure') {
+    // purchases-tauri's addition: the keys of every store, of which this device's is taken (store.ts)
+    return [resolveConfiguration(args[0] as TauriPurchasesConfiguration)];
+  }
   if (prop !== 'trackCustomPaywallImpression') {
     return args;
   }
@@ -145,8 +151,15 @@ for (const method of Object.keys(COMMANDS)) {
   Object.defineProperty(call, 'name', { value: method, writable: false, configurable: false });
   methods[method] = call;
 }
-const Purchases = methods as unknown as PurchasesPlugin;
+/** purchases-capacitor's API; `configure` also takes the keys of every store (`apiKeys`) */
+type TauriPurchasesPlugin = Omit<PurchasesPlugin, 'configure'> & {
+  configure(configuration: TauriPurchasesConfiguration): Promise<void>;
+};
+const Purchases = methods as unknown as TauriPurchasesPlugin;
 
 export * from './definitions.js';
 export { ExceptionCode, PurchasesTauriException } from './bridge.js';
+export { apiKeyFor, getStore } from './store.js';
+export type { ApiKeys, DeviceStore, TauriPurchasesConfiguration } from './store.js';
+export type { TauriPurchasesPlugin };
 export { Purchases };

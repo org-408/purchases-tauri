@@ -102,3 +102,9 @@ SPM の部品の資源（RevenueCatUI のペイウォールの型・字体・訳
 - `purchasePackage` の後、RC の成功の画面が出て、利用者が［続ける］を押すと約束が戻る（hybrid-mappings は `skipSuccessPage` を渡さない）
 - `purchases-tauri-ui` の browser mode（ペイウォール）はまだない
 
+## 12. 鍵と店の選び分け（T14・v0.2.1）
+
+- React Native のアプリは `Platform.OS` で鍵を選ぶが、ここでは SDK が選ぶ（2026-11-18 ユーザー「SDK に入れて」）。アプリにも共通の部品（app-platform）にも、端末で分ける所を残さないため
+- `configure` は Capacitor 版の `apiKey` 1 つに加え、`apiKeys`（`APP_STORE`・`PLAY_STORE`・`RC_BILLING`。RC の `Store` の名前）を受ける。`toNativeArgs` で端末の店の鍵 1 つに直してから、ネイティブにも browser mode にも同じ形で渡す。鍵がなければ `UNAVAILABLE` で断る
+- `getStore()`・`apiKeyFor()` は `Purchases` の外に出す（`Purchases` の口は Capacitor 版の 73 個のまま。`apiParity` が見る）。どちらも `getPlatform()`（Rust が差し込む印）から決まる
+
