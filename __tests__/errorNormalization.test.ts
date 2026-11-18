@@ -210,10 +210,10 @@ describe('errors delivered in a resolved web redemption result', () => {
   });
 });
 
-describe('off iOS and Android, the web stand-in answers', () => {
-  it('rejects as purchases-capacitor does on the web, and mocks when asked', async () => {
+describe('off iOS and Android, the web stand-in answers while mocking', () => {
+  // Without mocking the browser module answers (browser.test.ts)
+  it('mocks as purchases-capacitor does on the web', async () => {
     (globalThis as Record<string, unknown>).__PURCHASES_TAURI__ = { platform: 'desktop' };
-    await expect(Purchases.getOfferings()).rejects.toBe('Web not supported in this plugin.');
     await Purchases.setMockWebResults({ shouldMockWebResults: true });
     const { customerInfo } = await Purchases.getCustomerInfo();
     expect(customerInfo.originalAppUserId).toBeTypeOf('string');

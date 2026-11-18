@@ -92,3 +92,13 @@ SPM の部品の資源（RevenueCatUI のペイウォールの型・字体・訳
 - RC から商品とプランが返るのは、アプリの id が RC に登録したものと同じときだけ。このリポジトリでは Fabloom の `app.fabloom.mobile`（`src-tauri/tauri.fabloom.conf.json` を `-c` で重ねる）と、Fabloom の RC の公開の鍵（`.env`。コミットしない）で確かめた
 - Android のデバッグ版は 150 MB を超え、エミュレーターの既定の容量に入らない。リリース版（R8 で約 17 MB）を開発用の鍵で署名して入れる（`scripts/android-install.sh`）
 - リリース版のデータのフォルダは adb から読めないので、結果はログにも出す（`adb logcat -s purchase-tester`。`scripts/android-report.sh`）。iOS のシミュレーターは `xcrun simctl get_app_container` でデータのフォルダの `report.json` を読む
+
+## 11. PC・ブラウザの browser mode（T13・v0.2.0）
+
+- 元は react-native-purchases 11.0.3 の `src/browser/nativeModule.ts`（Web・Expo Go で使う「browser mode」）。中身は RC の `purchases-js-hybrid-mappings`（`PurchasesCommon`）で、ネイティブと同じ JSON を返す。版は `purchases-hybrid-common` と同じ（`apiParity` が見る。版を上げる流れも同時に上げる）
+- 振り分け: `getPlatform()` が `web`（iOS・Android 以外）なら `browser.ts`。初めて使うときに読み込む（`import('./browser.js')`。purchases-js と Stripe の部品をアプリの本体の塊に入れない）。`setMockWebResults` を入れたときだけ Capacitor 版の見せかけ（`web.ts`）
+- RN と違えた所: (1) 口の形は Capacitor 版（引数はオブジェクト 1 つ、`{ customerInfo }`）。(2) `purchaseSubscriptionOption` は、option の offering から package を引き、`optionIdentifier` で買う（RN は「Web では使えない」。Google Play の基本プランを選ぶ買い方をそのまま通すため）。(3) `overridePreferredUILocale`・`setEmail` を覚え、購入の画面の `selectedLocale`・`customerEmail` に渡す（RN は言語をブラウザ任せ、メールを渡さない）
+- RN と同じ所: 復元は顧客の情報を読み直すだけ・試用の資格は「不明」・`addCustomerInfoUpdateListener` は id を返すが呼ばない・`canMakePayments` はいつも true・Web で意味のない口は断る（ここでは Capacitor の `UNIMPLEMENTED`）
+- `purchasePackage` の後、RC の成功の画面が出て、利用者が［続ける］を押すと約束が戻る（hybrid-mappings は `skipSuccessPage` を渡さない）
+- `purchases-tauri-ui` の browser mode（ペイウォール）はまだない
+

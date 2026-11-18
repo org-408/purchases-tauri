@@ -171,6 +171,9 @@ describe('versions', () => {
       const pkg = JSON.parse(read(`crates/${crate}/package.json`));
       expect(pkg.dependencies['@revenuecat/purchases-typescript-internal-esm']).toBe(versions[0]);
     }
+    // The browser module's shared layer comes out of the same release (purchases-hybrid-common's js mappings)
+    const plugin = JSON.parse(read('crates/purchases-tauri/package.json'));
+    expect(plugin.dependencies['@revenuecat/purchases-js-hybrid-mappings']).toBe(versions[0]);
   });
 
   it("copies the Swift packages' resource bundles into the app the same way in both plugins", () => {
@@ -198,5 +201,8 @@ describe('versions', () => {
     const kotlin = read('crates/purchases-tauri/android/src/main/java/com/org408/purchases/tauri/PurchasesPlugin.kt');
     expect(kotlin).toContain('private const val PLATFORM_NAME = "tauri"');
     expect(kotlin).toContain(`private const val PLUGIN_VERSION = "${version}"`);
+    const browser = read('crates/purchases-tauri/guest-js/version.ts');
+    expect(browser).toContain(`export const PLUGIN_VERSION = '${version}';`);
+    expect(read('crates/purchases-tauri/guest-js/browser.ts')).toContain("const FLAVOR = 'tauri';");
   });
 });
