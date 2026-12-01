@@ -38,7 +38,9 @@ fn copy_ios_resource_bundles() {
     };
     for entry in entries.flatten() {
       let path = entry.path();
-      if !path.is_dir() {
+      // A symlink is not followed: an SPM checkout has some that point back up (RevenueCat's
+      // `Tests/…/purchases-root -> ../../../`), which made this walk endless. A bundle is a real directory
+      if !entry.file_type().is_ok_and(|t| t.is_dir()) {
         continue;
       }
       if path.extension().is_some_and(|e| e == "bundle") {
