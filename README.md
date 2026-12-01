@@ -63,6 +63,17 @@ purchases-tauri-ui = { git = "https://github.com/org-408/purchases-tauri", tag =
 "purchases-tauri-ui": "git+https://github.com/org-408/purchases-tauri.git#v0.2.1&path:/crates/purchases-tauri-ui"
 ```
 
+npm apps (not pnpm) cannot read a package in a subfolder of a git repository (npm ignores `path:` and installs the
+repository root). Read it from GitHub Packages instead: `.github/workflows/publish.yml` publishes each tag's
+`crates/purchases-tauri` as `@org-408/purchases-tauri` (org-private; give the app's repository Read in the package's
+"Manage Actions access"), and the app aliases it back to the name the code imports:
+
+```jsonc
+// .npmrc: @org-408:registry=https://npm.pkg.github.com
+//         //npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
+"purchases-tauri": "npm:@org-408/purchases-tauri@0.2.1"
+```
+
 The built JavaScript (`dist-js/`) is committed, so the npm packages need no build step.
 
 Register the plugins on every target (the UI plugin presents RevenueCat's screens, so it needs `purchases-tauri` too).
