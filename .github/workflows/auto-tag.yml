@@ -20,6 +20,7 @@ concurrency:
 
 permissions:
   contents: write
+  actions: write # to start publish.yml (a tag pushed with GITHUB_TOKEN starts no workflow)
 
 jobs:
   tag:
@@ -33,6 +34,7 @@ jobs:
         shell: bash
         env:
           TARGET: ${{ inputs.sha || github.sha }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           cargo=$(sed -n '/^\[workspace.package\]/,/^\[/{s/^version = "\(.*\)"$/\1/p}' Cargo.toml)
           for pkg in package.json crates/purchases-tauri/package.json crates/purchases-tauri-ui/package.json; do
@@ -52,3 +54,5 @@ jobs:
           git tag -a "$tag" -m "$tag" "$TARGET"
           git push origin "refs/tags/$tag"
           echo "tagged $TARGET $tag"
+          gh workflow run publish.yml -f tag="$tag"
+          echo "started publish.yml for $tag"

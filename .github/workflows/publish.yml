@@ -1,0 +1,58 @@
+name: Publish npm
+
+# Publishes the TypeScript side of a tag to GitHub Packages (org-private) as `@org-408/purchases-tauri`, for apps
+# that use npm (Mnemosyne Loom). The source package stays `purchases-tauri` (pnpm apps such as Fabloom read it from
+# git by tag); only the published copy is renamed, because GitHub Packages needs a scoped name. The version is the
+# tag's, so it is the same as the Cargo tag the app points at. Apps alias it back:
+#   "purchases-tauri": "npm:@org-408/purchases-tauri@<version>"
+# Runs by hand for any existing tag, and for a tag pushed by a person. A tag that auto-tag.yml pushes does not start
+# other workflows (GITHUB_TOKEN), so auto-tag.yml starts this one itself.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The tag to publish (for example v0.2.1)
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://npm.pkg.github.com
+          scope: '@org-408'
+      - name: The tag and package.json agree
+        working-directory: crates/purchases-tauri
+        run: |
+          version="v$(node -p "require('./package.json').version")"
+          if [ "$version" != "$TAG" ]; then
+            echo "::error::tag ($TAG) and crates/purchases-tauri/package.json ($version) differ"
+            exit 1
+          fi
+      - name: Publish (skip if this version is already there)
+        working-directory: crates/purchases-tauri
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          npm pkg set name=@org-408/purchases-tauri publishConfig.registry=https://npm.pkg.github.com
+          version=$(node -p "require('./package.json').version")
+          if npm view "@org-408/purchases-tauri@$version" version >/dev/null 2>&1; then
+            echo "@org-408/purchases-tauri@$version exists, nothing to do"
+            exit 0
+          fi
+          npm publish

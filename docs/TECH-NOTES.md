@@ -108,3 +108,11 @@ SPM の部品の資源（RevenueCatUI のペイウォールの型・字体・訳
 - `configure` は Capacitor 版の `apiKey` 1 つに加え、`apiKeys`（`APP_STORE`・`PLAY_STORE`・`RC_BILLING`。RC の `Store` の名前）を受ける。`toNativeArgs` で端末の店の鍵 1 つに直してから、ネイティブにも browser mode にも同じ形で渡す。鍵がなければ `UNAVAILABLE` で断る
 - `getStore()`・`apiKeyFor()` は `Purchases` の外に出す（`Purchases` の口は Capacitor 版の 73 個のまま。`apiParity` が見る）。どちらも `getPlatform()`（Rust が差し込む印）から決まる
 
+
+## 13. npm のアプリには GitHub Packages で渡す（T15）
+
+- 2026-12-01 Mnemosyne Loom（npm）が読むために足した。README の `git+https://…#v0.2.1&path:/crates/purchases-tauri` は pnpm だけの書き方で、npm は `path:` を無視してリポジトリの根（`purchases-tauri-workspace`）を入れるため、`import 'purchases-tauri'` が解決しない
+- `publish.yml` が tag の `crates/purchases-tauri` を `@org-408/purchases-tauri` として GitHub Packages（org の非公開）に公開する。GitHub Packages は scope つきの名前しか受けないので、**公開のときだけ**名前を書き換える（ソースの `package.json` は `purchases-tauri` のまま。Fabloom の git 依存・`apiParity` に影響しない）。版は tag と同じ（Cargo の tag と揃う）
+- アプリは `"purchases-tauri": "npm:@org-408/purchases-tauri@<版>"`（npm のエイリアス）で読む。app-platform の peer `purchases-tauri` は、エイリアスのキーの名前で満たされる（空のプロジェクトで `npm ls` がエラーなしで、`node_modules/purchases-tauri` ができるのを確かめた）。tgz へのエイリアスは `aliases only work for registry deps` で失敗するので、必ず registry 経由
+- 読むリポジトリごとに、パッケージの Manage Actions access で Read を足す（UI だけ。足し忘れると CI の `npm ci` が 403）。Rust 側は今までどおり git の tag と deploy key（1 つの鍵は 1 リポジトリにしか登録できないので、読むアプリごとに別の鍵）
+- `purchases-tauri-ui` はまだ公開していない（使うアプリが出たら同じ形で足す）

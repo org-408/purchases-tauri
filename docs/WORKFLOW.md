@@ -23,7 +23,7 @@
 
 ## 4. アプリからの参照
 
-[README の Install](../README.md#install)。private の間は gh の資格情報で読む（Cargo は `.cargo/config.toml` に `[net] git-fetch-with-cli = true`。CI は deploy key。tauri-ai-cli と同じ）。TS は組み立てたもの（`dist-js/`）をコミットに含める。CI で古くないかを見る。
+[README の Install](../README.md#install)。pnpm のアプリは git の tag（`path:` つき）で、npm のアプリ（Mnemosyne Loom）は GitHub Packages の `@org-408/purchases-tauri` を `npm:` のエイリアスで読む（`.github/workflows/publish.yml` が tag ごとに公開。TECH-NOTES §13）。private の間は gh の資格情報で読む（Cargo は `.cargo/config.toml` に `[net] git-fetch-with-cli = true`。CI は deploy key。tauri-ai-cli と同じ）。TS は組み立てたもの（`dist-js/`）をコミットに含める。CI で古くないかを見る。
 
 ## 5. 検証
 
