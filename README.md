@@ -230,12 +230,13 @@ purchases need a device (the Simulator cannot sign in to a sandbox account).
 
 ## Keeping up with RevenueCat
 
-- `purchases-hybrid-common` is pinned exactly (as the Capacitor plugin does) and bumped to each release: the
-  [`Update purchases-hybrid-common`](.github/workflows/update-hybrid-common.yml) workflow opens a PR that moves all
-  four native build files and the TypeScript types together. Both plugins must use the same release (they link the same
-  native code statically on iOS).
-- When purchases-capacitor changes its plugins beyond the version, port the same change. Bumping the Capacitor
-  packages in `devDependencies` makes the parity test fail until a new method is ported.
+- `purchases-hybrid-common` is pinned exactly (as the Capacitor plugin does). Both plugins must use the same release
+  (they link the same native code statically on iOS).
+- Every day the [`Follow upstream`](.github/workflows/follow-upstream.yml) workflow opens a pull request when
+  purchases-hybrid-common or purchases-capacitor has a new release, moving the four native build files, the TypeScript
+  types and the Capacitor packages together, with upstream's bridge diff in the body.
+- When purchases-capacitor changes its plugins beyond the version, port the same change on that branch. A new method
+  makes the parity test fail until it is ported; a new option does not, so read the diff.
 
 ## License
 

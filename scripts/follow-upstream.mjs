@@ -1,0 +1,76 @@
+// Moves the pins to the latest releases of what this repository ports: purchases-hybrid-common (the native layer both
+// plugins call) and purchases-capacitor / -ui (the bridge they are a port of, and the reference of the parity test).
+// Run by .github/workflows/follow-upstream.yml. Changes nothing when both are up to date; prints what it moved, with
+// upstream's bridge diff, as the pull request's body.
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const run = (cmd, args, options = {}) =>
+  execFileSync(cmd, args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, ...options }).trim();
+const read = (path) => readFileSync(path, 'utf8');
+const readJson = (path) => JSON.parse(read(path));
+const writeJson = (path, value) => writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`);
+const published = (name, version) => {
+  try {
+    return run('npm', ['view', `${name}@${version}`, 'version'], { stdio: 'pipe' }) === version;
+  } catch {
+    return false;
+  }
+};
+
+const CRATES = ['purchases-tauri', 'purchases-tauri-ui'];
+const CAPACITOR = ['@revenuecat/purchases-capacitor', '@revenuecat/purchases-capacitor-ui'];
+const TYPES = '@revenuecat/purchases-typescript-internal-esm';
+const MAPPINGS = '@revenuecat/purchases-js-hybrid-mappings';
+
+const phc = /purchases-hybrid-common\.git", exact: "([\d.]+)"/.exec(
+  read('crates/purchases-tauri/ios/Package.swift'),
+)[1];
+const root = readJson('package.json');
+const capacitor = root.devDependencies[CAPACITOR[0]];
+
+// A release is taken only once its npm packages are out too
+let nextPhc = run('gh', ['api', 'repos/RevenueCat/purchases-hybrid-common/releases/latest', '-q', '.tag_name']);
+if (![TYPES, MAPPINGS].every((name) => published(name, nextPhc))) nextPhc = phc;
+let nextCapacitor = run('npm', ['view', CAPACITOR[0], 'version']);
+if (!published(CAPACITOR[1], nextCapacitor)) nextCapacitor = capacitor;
+
+if (nextPhc === phc && nextCapacitor === capacitor) {
+  console.log(`up to date: purchases-hybrid-common ${phc}, purchases-capacitor ${capacitor}`);
+  process.exit(0);
+}
+
+for (const crate of CRATES) {
+  const swift = `crates/${crate}/ios/Package.swift`;
+  writeFileSync(swift, read(swift).replace(`.git", exact: "${phc}"`, `.git", exact: "${nextPhc}"`));
+  const gradle = `crates/${crate}/android/build.gradle.kts`;
+  writeFileSync(gradle, read(gradle).replace(/(purchases-hybrid-common(?:-ui)?):[\d.]+/g, `$1:${nextPhc}`));
+  const path = `crates/${crate}/package.json`;
+  const pkg = readJson(path);
+  for (const name of [TYPES, MAPPINGS]) if (pkg.dependencies[name]) pkg.dependencies[name] = nextPhc;
+  writeJson(path, pkg);
+}
+for (const name of CAPACITOR) root.devDependencies[name] = nextCapacitor;
+// The Capacitor packages pin the types of an older common release, so two copies would be installed and the API
+// testers would not compile: one version for all, the common layer's
+root.overrides = { ...root.overrides, [TYPES]: nextPhc };
+writeJson('package.json', root);
+
+console.log(`purchases-hybrid-common ${phc} -> ${nextPhc}, purchases-capacitor ${capacitor} -> ${nextCapacitor}`);
+console.log(`
+- [purchases-hybrid-common ${nextPhc}](https://github.com/RevenueCat/purchases-hybrid-common/releases/tag/${nextPhc})
+- [purchases-capacitor ${nextCapacitor}](https://github.com/RevenueCat/purchases-capacitor/releases/tag/${nextCapacitor})
+
+Before merging: port what changed in the Capacitor bridge (the diff below) to the Swift / Kotlin plugins, and raise the
+version (docs/WORKFLOW.md §2, §6).`);
+
+if (nextCapacitor !== capacitor) {
+  const dir = mkdtempSync(join(tmpdir(), 'capacitor-'));
+  run('git', ['clone', '--quiet', 'https://github.com/RevenueCat/purchases-capacitor.git', dir], { stdio: 'pipe' });
+  const paths = ['', 'purchases-capacitor-ui/'].flatMap((p) => [`${p}src`, `${p}ios/Sources`, `${p}android/src/main`]);
+  const diff = run('git', ['-C', dir, 'diff', capacitor, nextCapacitor, '--', ...paths]);
+  // GitHub rejects a body over 65536 characters
+  console.log(`\n\`\`\`diff\n${diff.slice(0, 55000)}\n\`\`\``);
+}

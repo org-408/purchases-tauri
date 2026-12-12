@@ -6,6 +6,11 @@ on:
   push:
     branches: [develop]
   workflow_dispatch:
+    inputs:
+      ios:
+        description: Also run the iOS job (a Mac)
+        type: boolean
+        default: true
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -65,7 +70,7 @@ jobs:
       - run: gradle -p crates/purchases-tauri-ui/android compileDebugKotlin
 
   ios:
-    if: github.event_name != 'pull_request'
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.ios)
     runs-on: macos-latest
     env:
       # What an app sets with bundle.iOS.minimumSystemVersion (README: 15.0 or later, as purchases-capacitor needs)

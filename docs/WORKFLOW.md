@@ -36,6 +36,6 @@
 
 ## 6. RC の新しい版を取り込む（設計図 §4.5）
 
-1. `purchases-hybrid-common` の新しい版が出たら、`.github/workflows/update-hybrid-common.yml`（毎日）が版を上げる PR を作る（Swift 2・Gradle 2・TS の型 2 の 6 か所を同時に）。GITHUB_TOKEN で作った PR では CI が動かないので、PR を開いて CI を回す（ROADMAP T12）
-2. purchases-capacitor の新しい版が出たら、`package.json` の `@revenuecat/purchases-capacitor`・`-ui` を上げる。口が増えた・消えたら `apiParity` が落ちる
+1. `.github/workflows/follow-upstream.yml`（毎日。`scripts/follow-upstream.mjs`）が、`purchases-hybrid-common` か purchases-capacitor の新しい版を見つけたら PR を作る（Swift 2・Gradle 2・TS の型と js mappings・`package.json` の Capacitor 版と `overrides` を同時に。本文に受け口の差分）。CI は Mac の分を除いて流れが起こす。iOS は develop に入ってから組まれるので、受け口の Swift を変えたときは手元で組む
+2. 口が増えた・消えたら `apiParity` が落ちる。**設定の引数が増えたのは落ちない**ので、差分を読む
 3. Capacitor 版の受け口（`PurchasesPlugin.swift`・`.kt`・`RevenueCatUIPlugin.*`・`index.ts`）に版の番号以外の変更があったら、同じ差分をこちらに写す（`git diff <前の版> <新しい版> -- src ios android purchases-capacitor-ui/src purchases-capacitor-ui/ios purchases-capacitor-ui/android`）
