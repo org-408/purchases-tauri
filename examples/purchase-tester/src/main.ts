@@ -2,7 +2,12 @@
 // screen (every result is written to report.json in the app's data folder, for the checks in README); then buttons
 // for the ones that open the store's or RevenueCat's screens (buy, restore, paywall, Customer Center, refund).
 import { invoke } from '@tauri-apps/api/core';
-import { LOG_LEVEL, Purchases, PurchasesTauriException } from 'purchases-tauri';
+import {
+  DEVICE_IDENTIFIER_COLLECTION_MODE,
+  LOG_LEVEL,
+  Purchases,
+  PurchasesTauriException,
+} from 'purchases-tauri';
 import type { CustomerInfo, PurchasesOffering, PurchasesPackage } from 'purchases-tauri';
 import { PAYWALL_RESULT, RevenueCatUI } from 'purchases-tauri-ui';
 
@@ -112,7 +117,14 @@ async function suite() {
     Purchases.setSimulatesAskToBuyInSandbox({ simulatesAskToBuyInSandbox: false }),
   );
   await step('setMockWebResults (native: a no-op)', () => Purchases.setMockWebResults({ shouldMockWebResults: false }));
-  await step('configure', () => Purchases.configure({ apiKey, appUserID }));
+  await step('configure', () =>
+    Purchases.configure({
+      apiKey,
+      appUserID,
+      deviceIdentifierCollectionMode: DEVICE_IDENTIFIER_COLLECTION_MODE.FUNCTIONAL,
+      dangerousSettings: { forceAllowTestStoreInReleaseBuilds: false },
+    }),
+  );
   await step('isConfigured', () => Purchases.isConfigured());
   await step('getAppUserID', () => Purchases.getAppUserID());
   await step('isAnonymous', () => Purchases.isAnonymous());

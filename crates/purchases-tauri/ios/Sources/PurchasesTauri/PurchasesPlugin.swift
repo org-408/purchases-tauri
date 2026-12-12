@@ -57,10 +57,17 @@ public class PurchasesPlugin: Plugin, PurchasesDelegate {
         let shouldShowInAppMessagesAutomatically = call.getBool("shouldShowInAppMessagesAutomatically") ?? true
         let entitlementVerificationMode = call.getString("entitlementVerificationMode")
         let diagnosticsEnabled = call.getBool("diagnosticsEnabled") ?? false
-        let automaticDeviceIdentifierCollectionEnabled = call.getBool("automaticDeviceIdentifierCollectionEnabled") ?? true
+        let automaticDeviceIdentifierCollectionEnabled = call.getBool("automaticDeviceIdentifierCollectionEnabled")
+            .map { NSNumber(value: $0) }
+        let deviceIdentifierCollectionMode = call.getString("deviceIdentifierCollectionMode")
         let preferredLocale = call.getString("preferredUILocaleOverride")
         let useExternalPurchaseCustomLinks = call.getBool("useExternalPurchaseCustomLinks") ?? false
         let enableExternalPurchasesInSimulator = call.getBool("enableExternalPurchasesInSimulator") ?? true
+        let forceAllowTestStoreInReleaseBuilds = call.getObject("dangerousSettings")?["forceAllowTestStoreInReleaseBuilds"] as? Bool ?? false
+        let dangerousSettings = DangerousSettings(
+            autoSyncPurchases: true,
+            forceAllowTestStoreInReleaseBuilds: forceAllowTestStoreInReleaseBuilds
+        )
 
         let purchases = Purchases.configure(apiKey: apiKey,
                                             appUserID: appUserID,
@@ -69,14 +76,17 @@ public class PurchasesPlugin: Plugin, PurchasesDelegate {
                                             platformFlavor: self.platformFlavor,
                                             platformFlavorVersion: self.platformVersion,
                                             storeKitVersion: storeKitVersion,
-                                            dangerousSettings: DangerousSettings(),
+                                            dangerousSettings: dangerousSettings,
                                             shouldShowInAppMessagesAutomatically: shouldShowInAppMessagesAutomatically,
                                             verificationMode: entitlementVerificationMode,
                                             diagnosticsEnabled: diagnosticsEnabled,
                                             automaticDeviceIdentifierCollectionEnabled: automaticDeviceIdentifierCollectionEnabled,
                                             preferredLocale: preferredLocale,
                                             useExternalPurchaseCustomLinks: useExternalPurchaseCustomLinks,
-                                            enableExternalPurchasesInSimulator: enableExternalPurchasesInSimulator)
+                                            enableExternalPurchasesInSimulator: enableExternalPurchasesInSimulator,
+                                            iamEnabled: false,
+                                            keychainAccessGroup: nil,
+                                            deviceIdentifierCollectionMode: deviceIdentifierCollectionMode)
         purchases.delegate = self
         call.resolve()
     }

@@ -13,6 +13,7 @@ import app.tauri.plugin.Channel
 import app.tauri.plugin.Invoke
 import app.tauri.plugin.Plugin
 import com.revenuecat.purchases.CustomerInfo
+import com.revenuecat.purchases.DangerousSettings
 import com.revenuecat.purchases.Purchases
 import com.revenuecat.purchases.PurchasesAreCompletedBy
 import com.revenuecat.purchases.Store
@@ -118,7 +119,14 @@ class PurchasesPlugin(private val activity: Activity) : Plugin(activity) {
         val pendingTransactionsForPrepaidPlansEnabled = call.getBoolean("pendingTransactionsForPrepaidPlansEnabled")
         val diagnosticsEnabled = call.getBoolean("diagnosticsEnabled")
         val automaticDeviceIdentifierCollectionEnabled = call.getBoolean("automaticDeviceIdentifierCollectionEnabled")
+        val deviceIdentifierCollectionMode = call.getString("deviceIdentifierCollectionMode")
         val preferredLocale = call.getString("preferredUILocaleOverride")
+        val dangerousSettings = DangerousSettings()
+        val forceAllowTestStoreInReleaseBuilds = call.getObject("dangerousSettings")
+            ?.optBoolean("forceAllowTestStoreInReleaseBuilds", false) ?: false
+        if (forceAllowTestStoreInReleaseBuilds) {
+            dangerousSettings.forceAllowTestStoreInReleaseBuilds()
+        }
 
         configure(
             activity.applicationContext,
@@ -127,12 +135,14 @@ class PurchasesPlugin(private val activity: Activity) : Plugin(activity) {
             purchasesAreCompletedBy,
             platformInfo,
             store,
+            dangerousSettings = dangerousSettings,
             shouldShowInAppMessagesAutomatically = shouldShowInAppMessages,
             verificationMode = entitlementVerificationMode,
             pendingTransactionsForPrepaidPlansEnabled = pendingTransactionsForPrepaidPlansEnabled,
             diagnosticsEnabled = diagnosticsEnabled,
             automaticDeviceIdentifierCollectionEnabled = automaticDeviceIdentifierCollectionEnabled,
             preferredLocale = preferredLocale,
+            deviceIdentifierCollectionMode = deviceIdentifierCollectionMode,
         )
         Purchases.sharedInstance.updatedCustomerInfoListener = UpdatedCustomerInfoListener { customerInfo ->
             lastSeenCustomerInfo = customerInfo
