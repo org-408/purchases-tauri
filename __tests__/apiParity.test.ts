@@ -171,6 +171,9 @@ describe('versions', () => {
       const pkg = JSON.parse(read(`crates/${crate}/package.json`));
       expect(pkg.dependencies['@revenuecat/purchases-typescript-internal-esm']).toBe(versions[0]);
     }
+    // The Capacitor packages bring the types of their own common release: one copy for all (package.json overrides)
+    const root = JSON.parse(read('package.json'));
+    expect(root.overrides['@revenuecat/purchases-typescript-internal-esm']).toBe(versions[0]);
     // The browser module's shared layer comes out of the same release (purchases-hybrid-common's js mappings)
     const plugin = JSON.parse(read('crates/purchases-tauri/package.json'));
     expect(plugin.dependencies['@revenuecat/purchases-js-hybrid-mappings']).toBe(versions[0]);

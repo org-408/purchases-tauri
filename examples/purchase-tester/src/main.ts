@@ -2,12 +2,7 @@
 // screen (every result is written to report.json in the app's data folder, for the checks in README); then buttons
 // for the ones that open the store's or RevenueCat's screens (buy, restore, paywall, Customer Center, refund).
 import { invoke } from '@tauri-apps/api/core';
-import {
-  DEVICE_IDENTIFIER_COLLECTION_MODE,
-  LOG_LEVEL,
-  Purchases,
-  PurchasesTauriException,
-} from 'purchases-tauri';
+import { DEVICE_IDENTIFIER_COLLECTION_MODE, LOG_LEVEL, Purchases, PurchasesTauriException } from 'purchases-tauri';
 import type { CustomerInfo, PurchasesOffering, PurchasesPackage } from 'purchases-tauri';
 import { PAYWALL_RESULT, RevenueCatUI } from 'purchases-tauri-ui';
 

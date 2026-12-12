@@ -1,6 +1,6 @@
 {
   "name": "purchases-tauri",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "RevenueCat for Tauri 2 on iOS and Android: a port of @revenuecat/purchases-capacitor on purchases-hybrid-common",
   "license": "MIT",
   "author": "org-408",
