@@ -1,0 +1,55 @@
+name: Follow upstream
+
+# Every day: if purchases-hybrid-common or purchases-capacitor has a release we do not have, open a pull request that
+# moves the pins (scripts/follow-upstream.mjs), with upstream's bridge diff in its body. What the diff changes in the
+# Swift / Kotlin plugins is ported by hand on that branch (docs/WORKFLOW.md §6).
+# A branch without a pull request is unfinished work: the next run opens it, or fails again.
+# A pull request opened with GITHUB_TOKEN starts no CI, so this starts CI on the branch (workflow_dispatch is the one
+# event GITHUB_TOKEN may trigger), without the Mac job: as on any pull request, iOS is built once it reaches develop.
+on:
+  schedule:
+    - cron: '0 0 * * *' # 9:00 JST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+jobs:
+  follow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: develop
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Open a pull request for a new release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/follow-upstream.mjs > "$RUNNER_TEMP/summary.md"
+          cat "$RUNNER_TEMP/summary.md"
+          if git diff --quiet; then exit 0; fi
+          title="chore(deps): follow $(head -1 "$RUNNER_TEMP/summary.md" | sed 's/ -> / → /g')"
+          phc=$(sed -n 's/.*purchases-hybrid-common.git", exact: "\([0-9.]*\)".*/\1/p' crates/purchases-tauri/ios/Package.swift)
+          capacitor=$(node -p "require('./package.json').devDependencies['@revenuecat/purchases-capacitor']")
+          branch="chore/upstream-phc-$phc-capacitor-$capacitor"
+          if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
+            if [ "$(gh pr list --head "$branch" --state all --json number -q length)" != "0" ]; then
+              echo "$branch has its pull request"; exit 0
+            fi
+          else
+            npm install --package-lock-only --ignore-scripts
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git checkout -b "$branch"
+            git commit -am "$title"
+            git push origin "$branch"
+          fi
+          tail -n +2 "$RUNNER_TEMP/summary.md" > "$RUNNER_TEMP/body.md"
+          gh pr create --base develop --head "$branch" --title "$title" --body-file "$RUNNER_TEMP/body.md"
+          gh workflow run ci.yml --ref "$branch" -f ios=false

@@ -73,7 +73,7 @@ Capacitor は `addCustomerInfoUpdateListener`・`setLogHandler` の呼び出し�
 
 ## 8. 2 つのプラグインは同じ共通部品を静的に持つ
 
-iOS の Tauri のプラグインは、それぞれが SPM の依存ごと 1 つの静的ライブラリになる。`purchases-tauri` と `purchases-tauri-ui` は、どちらも `purchases-hybrid-common`（と RevenueCat の SDK）を中に持つ。リンカーは同じシンボルを先に見つけた方から取るので、**2 つの版がずれると壊れる**。`__tests__/apiParity.test.ts` の「versions」が 4 か所（Swift 2・Gradle 2）と TS の型の版が 1 つにそろっているかを見る。Renovate も 1 つの PR で上げる（`renovate.json`）。
+iOS の Tauri のプラグインは、それぞれが SPM の依存ごと 1 つの静的ライブラリになる。`purchases-tauri` と `purchases-tauri-ui` は、どちらも `purchases-hybrid-common`（と RevenueCat の SDK）を中に持つ。リンカーは同じシンボルを先に見つけた方から取るので、**2 つの版がずれると壊れる**。`__tests__/apiParity.test.ts` の「versions」が 4 か所（Swift 2・Gradle 2）と TS の型の版が 1 つにそろっているかを見る。上げるときは `scripts/follow-upstream.mjs` が 1 つの PR でまとめて上げる。
 
 ## 9. iOS の資源の束（`ios_resources.rs`）
 

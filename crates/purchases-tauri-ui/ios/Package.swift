@@ -14,7 +14,7 @@ let package = Package(
     dependencies: [
         .package(name: "Tauri", path: "../.tauri/tauri-api"),
         // RevenueCat's common layer, as purchases-capacitor uses it. It names the RevenueCat iOS SDK itself.
-        // Always the latest release (renovate.json); purchases-tauri uses the same version.
+        // Always the latest release (follow-upstream.yml); purchases-tauri uses the same version.
         .package(url: "https://github.com/RevenueCat/purchases-hybrid-common.git", exact: "20.9.0"),
     ],
     targets: [
