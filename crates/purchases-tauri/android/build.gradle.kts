@@ -35,7 +35,7 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.7.1")
     // RevenueCat's common layer, as purchases-capacitor uses it. It names the RevenueCat Android SDK itself.
     // Always the latest release (follow-upstream.yml); purchases-tauri-ui uses the same version.
-    implementation("com.revenuecat.purchases:purchases-hybrid-common:20.9.0")
+    implementation("com.revenuecat.purchases:purchases-hybrid-common:21.8.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("io.mockk:mockk:1.13.16")
     testImplementation("org.json:json:20240303")
