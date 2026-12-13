@@ -30,6 +30,7 @@
 
 ## 版
 
+- v0.2.2（#10）: purchases-capacitor 15.2.0・purchases-hybrid-common 21.8.0（RevenueCat iOS 5.108.0・Android 11.8.0）に追いつく。`configure` の `deviceIdentifierCollectionMode`・`dangerousSettings.forceAllowTestStoreInReleaseBuilds`
 - v0.2.1（T14）: `configure({ apiKeys })`・`getStore()`・`apiKeyFor()`
 - v0.2.0（T13）: PC・ブラウザで browser mode（RevenueCat Web Billing。purchases-js-hybrid-mappings 20.9.0）
 - v0.1.1（T6b）: iOS の Swift パッケージに macOS の下限

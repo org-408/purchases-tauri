@@ -57,6 +57,13 @@ for (const name of CAPACITOR) root.devDependencies[name] = nextCapacitor;
 // testers would not compile: one version for all, the common layer's
 root.overrides = { ...root.overrides, [TYPES]: nextPhc };
 writeJson('package.json', root);
+// npm keeps the old placements in package-lock.json, which leaves two copies of the types (the override unused) and
+// moves the web packages under the crate, out of the unit tests' mock: let it place RevenueCat's packages anew
+const lock = readJson('package-lock.json');
+for (const key of Object.keys(lock.packages)) {
+  if (key.includes('node_modules/@revenuecat/')) delete lock.packages[key];
+}
+writeJson('package-lock.json', lock);
 
 console.log(`purchases-hybrid-common ${phc} -> ${nextPhc}, purchases-capacitor ${capacitor} -> ${nextCapacitor}`);
 console.log(`

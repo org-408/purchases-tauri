@@ -17,8 +17,8 @@
 | `ios/Tests`・`android/src/test`                                    | `ios/Tests/...`・`android/src/test/...`                                                      | 同じ中身を Tauri の `Invoke`・Channel で                                                                   |
 | `apitesters/`                                                      | `apitesters/`・`purchases-capacitor-ui/apitesters/`                                          | import 先を `purchases-tauri`・`purchases-tauri-ui` に替えるだけ                                           |
 
-- 元の版: purchases-capacitor の **main（2026-11-13、`2161977`）**。最新の版 14.1.0 との差は、共通部品 20.7.0 以降で変わった checkpoint の呼び方（Swift・Kotlin の数行）だけで、口と型は 14.1.0 と同じ。こちらは共通部品 20.9.0 を使うので main から写した
-- 共通部品（`purchases-hybrid-common`）は 20.9.0（2026-11-13、最新）。iOS は SPM、Android は Maven、TS の型（`@revenuecat/purchases-typescript-internal-esm`）も同じ版
+- 元の版: purchases-capacitor **15.2.0**（最初の移植は 2026-11-13 の main `2161977`。14.1.0 の口。2026-12-13 に #10 で 15.2.0 の `configure` の設定 2 つを写した）
+- 共通部品（`purchases-hybrid-common`）は 21.8.0。iOS は SPM、Android は Maven、TS の型（`@revenuecat/purchases-typescript-internal-esm`）も同じ版。Capacitor 版のパッケージは少し古い版の型を連れてくるので、根の `package.json` の `overrides` で 1 版にそろえる
 - `platformFlavor` は `"tauri"`、版は purchases-tauri の版（`0.1.0`）。RC のサーバーが知らない値をどう扱うかは RC に確かめていない（§7）
 
 ## 2. エラー: 目印つきの成功の返事（`__purchasesTauriStoreError`）
@@ -60,7 +60,7 @@ Capacitor は `addCustomerInfoUpdateListener`・`setLogHandler` の呼び出し�
 - iOS の `PluginHelperExtensions.swift` の返金の結果は、ファイルの中の `private enum RefundRequestStatus` でなく RevenueCat の SDK の同じ名前の enum を使っている（別ファイルからは private が見えないため）
 - Android の `-ui` は `call.reject("PAYWALL_ERROR", "...")` と、文と番号を逆に渡している所がある
 - Capacitor の iOS 版が登録だけして中身のない 3 つ（`setFinishTransactions`・`addShouldPurchasePromoProductListener`・`removeShouldPurchasePromoProductListener`）は写していない。`definitions.ts` にもない（Android 版にもない）
-- iOS の `configure` は、共通部品 20.9.0 で「古い」と印が付いた形（Capacitor 版と同じ引数）を呼ぶ。組むと警告が出る
+- iOS の `configure` は、共通部品 20.9.0 以降で「古い」と印が付いた形（Capacitor 版と同じ引数）を呼ぶ。組むと警告が出る
 
 ## 7. Tauri に合わせて替えた所
 

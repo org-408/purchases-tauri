@@ -42,7 +42,10 @@ class CustomerInfoListenerTests {
         every { Purchases.isConfigured } returns true
         mockkStatic(::configure)
         every {
-            configure(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+            configure(
+                any(), any(), any(), any(), any(), any(), any(), any(),
+                any(), any(), any(), any(), any(), any(), any(), any(),
+            )
         } just Runs
         mockkStatic(CustomerInfo::mapAsync)
 
