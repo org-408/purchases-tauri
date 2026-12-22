@@ -14,7 +14,8 @@
 
 - `vX.Y.Z`。公開するまでは `v0.x.y`。壊れる変更は x、直しと足しは y
 - `Cargo.toml`（`workspace.package.version`）・3 つの `package.json`・Swift と Kotlin の `platformVersion`（`PurchasesPlugin.swift`・`PurchasesPlugin.kt`。RC に伝える版）を同じにする。`__tests__/apiParity.test.ts` が見る
-- 版を上げた変更が develop に入ると、`.github/workflows/auto-tag.yml` がそのマージのコミットに annotated tag `v<版>` を付ける
+- 版を上げた変更を develop にマージしたセッションが、この機械で `scripts/tag.sh` を打つ。origin/develop の先頭（そのマージのコミット）に annotated tag `v<版>` を付けて push し、続けて `scripts/publish.sh` で `@org-408/purchases-tauri` を GitHub Packages に出す（もう出ていれば何もしない）。版が揃っていなければ止まる
+- 2026-12-16 から GitHub Actions（`auto-tag.yml`・`publish.yml`・`follow-upstream.yml`）は使わない（従量課金を止めた）。ファイルだけ残して、push・定時では動かないようにしてある
 
 ## 3. 公開（まだしない）
 
@@ -36,6 +37,6 @@
 
 ## 6. RC の新しい版を取り込む（設計図 §4.5）
 
-1. `.github/workflows/follow-upstream.yml`（毎日。`scripts/follow-upstream.mjs`）が、`purchases-hybrid-common` か purchases-capacitor の新しい版を見つけたら PR を作る（Swift 2・Gradle 2・TS の型と js mappings・`package.json` の Capacitor 版と `overrides` を同時に。本文に受け口の差分）。CI は Mac の分を除いて流れが起こす。iOS は develop に入ってから組まれるので、受け口の Swift を変えたときは手元で組む
+1. 毎日 9:00（日本時間）に org-408/writer-server（`apps/web/lib/upstream-follow.ts`。GitHub App は org-408-dep-keeper）が develop を取り出して `scripts/follow-upstream.sh` を回す。`scripts/follow-upstream.mjs` が `purchases-hybrid-common` か purchases-capacitor の新しい版を見つけたら、ブランチを push して PR を作る（Swift 2・Gradle 2・TS の型と js mappings・`package.json` の Capacitor 版と `overrides` を同時に。本文に受け口の差分）。PR には CI が付かないので、マージの前にそのブランチで手元 CI（`/ci-local`）を回す。受け口の Swift を変えたときは手元で iOS を組む。手で回すときは `scripts/follow-upstream.sh`（`--check` なら push も PR もせず、何をするかだけ言う）。2026-12-16 までは `.github/workflows/follow-upstream.yml`
 2. 口が増えた・消えたら `apiParity` が落ちる。**設定の引数が増えたのは落ちない**ので、差分を読む
 3. Capacitor 版の受け口（`PurchasesPlugin.swift`・`.kt`・`RevenueCatUIPlugin.*`・`index.ts`）に版の番号以外の変更があったら、同じ差分をこちらに写す（`git diff <前の版> <新しい版> -- src ios android purchases-capacitor-ui/src purchases-capacitor-ui/ios purchases-capacitor-ui/android`）

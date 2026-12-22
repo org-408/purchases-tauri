@@ -7,9 +7,10 @@ name: Publish npm
 #   "purchases-tauri": "npm:@org-408/purchases-tauri@<version>"
 # Runs by hand for any existing tag, and for a tag pushed by a person. A tag that auto-tag.yml pushes does not start
 # other workflows (GITHUB_TOKEN), so auto-tag.yml starts this one itself.
+#
+# Not used from 2026-12-16 (GitHub Actions' metered billing was stopped): scripts/publish.sh (run by scripts/tag.sh).
+# The file is kept, but no longer runs on a tag push.
 on:
-  push:
-    tags: ['v*']
   workflow_dispatch:
     inputs:
       tag:
