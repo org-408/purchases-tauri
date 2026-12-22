@@ -1,6 +1,6 @@
 // Moves the pins to the latest releases of what this repository ports: purchases-hybrid-common (the native layer both
 // plugins call) and purchases-capacitor / -ui (the bridge they are a port of, and the reference of the parity test).
-// Run by .github/workflows/follow-upstream.yml. Changes nothing when both are up to date; prints what it moved, with
+// Run by scripts/follow-upstream.sh (writer-server runs it every day). Changes nothing when both are up to date; prints what it moved, with
 // upstream's bridge diff, as the pull request's body.
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
@@ -32,7 +32,20 @@ const root = readJson('package.json');
 const capacitor = root.devDependencies[CAPACITOR[0]];
 
 // A release is taken only once its npm packages are out too
-let nextPhc = run('gh', ['api', 'repos/RevenueCat/purchases-hybrid-common/releases/latest', '-q', '.tag_name']);
+// GitHub's API by fetch, not gh: writer-server's daily run has no gh (scripts/follow-upstream.sh)
+const latestRelease = async (repo) => {
+  const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN;
+  const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
+    headers: {
+      accept: 'application/vnd.github+json',
+      'user-agent': 'purchases-tauri-follow-upstream',
+      ...(token ? { authorization: `Bearer ${token}` } : {}),
+    },
+  });
+  if (!res.ok) throw new Error(`GitHub ${res.status} releases/latest of ${repo}`);
+  return (await res.json()).tag_name;
+};
+let nextPhc = await latestRelease('RevenueCat/purchases-hybrid-common');
 if (![TYPES, MAPPINGS].every((name) => published(name, nextPhc))) nextPhc = phc;
 let nextCapacitor = run('npm', ['view', CAPACITOR[0], 'version']);
 if (!published(CAPACITOR[1], nextCapacitor)) nextCapacitor = capacitor;

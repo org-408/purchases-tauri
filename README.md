@@ -64,7 +64,7 @@ purchases-tauri-ui = { git = "https://github.com/org-408/purchases-tauri", tag =
 ```
 
 npm apps (not pnpm) cannot read a package in a subfolder of a git repository (npm ignores `path:` and installs the
-repository root). Read it from GitHub Packages instead: `.github/workflows/publish.yml` publishes each tag's
+repository root). Read it from GitHub Packages instead: `scripts/publish.sh` (run by `scripts/tag.sh`) publishes each tag's
 `crates/purchases-tauri` as `@org-408/purchases-tauri` (org-private; give the app's repository Read in the package's
 "Manage Actions access"), and the app aliases it back to the name the code imports:
 
@@ -232,7 +232,7 @@ purchases need a device (the Simulator cannot sign in to a sandbox account).
 
 - `purchases-hybrid-common` is pinned exactly (as the Capacitor plugin does). Both plugins must use the same release
   (they link the same native code statically on iOS).
-- Every day the [`Follow upstream`](.github/workflows/follow-upstream.yml) workflow opens a pull request when
+- Every day [`scripts/follow-upstream.sh`](scripts/follow-upstream.sh) (org-408/writer-server runs it) opens a pull request when
   purchases-hybrid-common or purchases-capacitor has a new release, moving the four native build files, the TypeScript
   types and the Capacitor packages together, with upstream's bridge diff in the body.
 - When purchases-capacitor changes its plugins beyond the version, port the same change on that branch. A new method

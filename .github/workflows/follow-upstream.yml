@@ -6,9 +6,10 @@ name: Follow upstream
 # A branch without a pull request is unfinished work: the next run opens it, or fails again.
 # A pull request opened with GITHUB_TOKEN starts no CI, so this starts CI on the branch (workflow_dispatch is the one
 # event GITHUB_TOKEN may trigger), without the Mac job: as on any pull request, iOS is built once it reaches develop.
+#
+# Not used from 2026-12-16 (GitHub Actions' metered billing was stopped): writer-server runs scripts/follow-upstream.sh
+# every day instead (docs/WORKFLOW.md §6). The file is kept, but no longer scheduled.
 on:
-  schedule:
-    - cron: '0 0 * * *' # 9:00 JST
   workflow_dispatch:
 
 permissions:
