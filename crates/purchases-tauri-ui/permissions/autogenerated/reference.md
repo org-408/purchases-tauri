@@ -5,6 +5,10 @@ Every command: all of purchases-capacitor-ui's API, as the Capacitor plugin expo
 #### This default permission set includes the following:
 
 - `allow-checkpoint`
+- `allow-complete-paywall-presentation`
+- `allow-resolve-error-dialog`
+- `allow-detach-paywall-presenter`
+- `allow-detach-error-dialog-factory`
 - `allow-present-paywall`
 - `allow-present-paywall-if-needed`
 - `allow-present-customer-center`
@@ -45,6 +49,84 @@ Enables the checkpoint command without any pre-configured scope.
 <td>
 
 Denies the checkpoint command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`purchases-tauri-ui:allow-complete-paywall-presentation`
+
+</td>
+<td>
+
+Enables the complete_paywall_presentation command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`purchases-tauri-ui:deny-complete-paywall-presentation`
+
+</td>
+<td>
+
+Denies the complete_paywall_presentation command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`purchases-tauri-ui:allow-detach-error-dialog-factory`
+
+</td>
+<td>
+
+Enables the detach_error_dialog_factory command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`purchases-tauri-ui:deny-detach-error-dialog-factory`
+
+</td>
+<td>
+
+Denies the detach_error_dialog_factory command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`purchases-tauri-ui:allow-detach-paywall-presenter`
+
+</td>
+<td>
+
+Enables the detach_paywall_presenter command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`purchases-tauri-ui:deny-detach-paywall-presenter`
+
+</td>
+<td>
+
+Denies the detach_paywall_presenter command without any pre-configured scope.
 
 </td>
 </tr>
@@ -175,6 +257,32 @@ Enables the remove_listener command without any pre-configured scope.
 <td>
 
 Denies the remove_listener command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`purchases-tauri-ui:allow-resolve-error-dialog`
+
+</td>
+<td>
+
+Enables the resolve_error_dialog command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`purchases-tauri-ui:deny-resolve-error-dialog`
+
+</td>
+<td>
+
+Denies the resolve_error_dialog command without any pre-configured scope.
 
 </td>
 </tr>

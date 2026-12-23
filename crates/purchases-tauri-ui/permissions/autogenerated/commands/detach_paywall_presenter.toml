@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-detach-paywall-presenter"
+description = "Enables the detach_paywall_presenter command without any pre-configured scope."
+commands.allow = ["detach_paywall_presenter"]
+
+[[permission]]
+identifier = "deny-detach-paywall-presenter"
+description = "Denies the detach_paywall_presenter command without any pre-configured scope."
+commands.deny = ["detach_paywall_presenter"]

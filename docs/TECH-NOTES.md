@@ -17,8 +17,8 @@
 | `ios/Tests`・`android/src/test`                                    | `ios/Tests/...`・`android/src/test/...`                                                      | 同じ中身を Tauri の `Invoke`・Channel で                                                                   |
 | `apitesters/`                                                      | `apitesters/`・`purchases-capacitor-ui/apitesters/`                                          | import 先を `purchases-tauri`・`purchases-tauri-ui` に替えるだけ                                           |
 
-- 元の版: purchases-capacitor **15.2.0**（最初の移植は 2026-11-13 の main `2161977`。14.1.0 の口。2026-12-13 に #10 で 15.2.0 の `configure` の設定 2 つを写した）
-- 共通部品（`purchases-hybrid-common`）は 21.8.0。iOS は SPM、Android は Maven、TS の型（`@revenuecat/purchases-typescript-internal-esm`）も同じ版。Capacitor 版のパッケージは少し古い版の型を連れてくるので、根の `package.json` の `overrides` で 1 版にそろえる
+- 元の版: purchases-capacitor **15.5.0**（最初の移植は 2026-11-13 の main `2161977`。14.1.0 の口。2026-12-13 に #10 で 15.2.0 の `configure` の設定 2 つを写した。v0.2.3 で 15.5.0 の checkpoint の追加〈§14〉を写した）
+- 共通部品（`purchases-hybrid-common`）は 22.2.0（RevenueCat iOS 5.114.0・Android 11.10.1）。22.0.0 で Android の Amazon の店が別の部品（`purchases-hybrid-common-store-amazon`）に分かれ、purchases-capacitor 15.5.0 はそれを明示して入れる。purchases-tauri の `android/build.gradle.kts` も同じにした。iOS は SPM、Android は Maven、TS の型（`@revenuecat/purchases-typescript-internal-esm`）も同じ版。Capacitor 版のパッケージは少し古い版の型を連れてくるので、根の `package.json` の `overrides` で 1 版にそろえる
 - `platformFlavor` は `"tauri"`、版は purchases-tauri の版（`0.1.0`）。RC のサーバーが知らない値をどう扱うかは RC に確かめていない（§7）
 
 ## 2. エラー: 目印つきの成功の返事（`__purchasesTauriStoreError`）
@@ -116,3 +116,11 @@ SPM の部品の資源（RevenueCatUI のペイウォールの型・字体・訳
 - アプリは `"purchases-tauri": "npm:@org-408/purchases-tauri@<版>"`（npm のエイリアス）で読む。app-platform の peer `purchases-tauri` は、エイリアスのキーの名前で満たされる（空のプロジェクトで `npm ls` がエラーなしで、`node_modules/purchases-tauri` ができるのを確かめた）。tgz へのエイリアスは `aliases only work for registry deps` で失敗するので、必ず registry 経由
 - 読むリポジトリごとに、パッケージの Manage Actions access で Read を足す（UI だけ。足し忘れると CI の `npm ci` が 403）。Rust 側は今までどおり git の tag と deploy key（1 つの鍵は 1 リポジトリにしか登録できないので、読むアプリごとに別の鍵）
 - `purchases-tauri-ui` はまだ公開していない（使うアプリが出たら同じ形で足す）
+
+## 14. checkpoint の presenter・エラーダイアログ・`hasEntitlement`（v0.2.3・purchases-capacitor 15.5.0）
+
+- 15.5.0 で `purchases-capacitor-ui` に増えた口を、TypeScript・Rust の commands・permissions・Swift・Kotlin の全層に写した: `setPaywallPresenter`・`setErrorDialogFactory`・`hasEntitlement`・`CheckpointParams` の `paywallPresenter`・`errorDialogFactory`、ネイティブの `completePaywallPresentation`・`resolveErrorDialog`・`detachPaywallPresenter`・`detachErrorDialogFactory`（Tauri の command は snake_case。`apiParity` が 4 層の一致を見る）
+- Capacitor のネイティブは、ページに listener が残っていない（リロード・checkpoint の終わり）ときの要求を、自分で答えて返す（`hasListeners`）。Tauri の plugin は Android の `hasListener(event)` だけがあり、iOS にはない。そこで **Android は `hasListener`、iOS は checkpoint の呼び出しごとの印（`attachedPresenters`・`attachedErrorDialogFactories`）** で同じことをする。印は `checkpoint` の引数（`useCustomPresenter`・`hasErrorDialogFactory`）で付け、`detach*`・checkpoint の通過で外す
+- 差：Capacitor の `removeAllListeners()`（ページの遷移・リロードで橋が呼ぶ）に当たるものが Tauri の plugin にはなく、リロード時に `invalidateCheckpointPresentations()` は呼べない。呼ぶのは Android の `onDestroy` だけ。リロードで保留中の presenter の要求が宙に浮いたときの確かめは、実機の試験で（未確認）
+- PHC 22.0.0 で Android の Amazon の店が `purchases-hybrid-common-store-amazon` に分かれた（破壊的）。purchases-capacitor 15.5.0 は明示して入れるので、purchases-tauri の `android/build.gradle.kts` にも同じ版で足した。purchases-tauri 自身の口は変わらない（足しただけ）ので、版は 0.2.2 → 0.2.3
+- PHC 22.1〜22.2 で足された `configure` の `adTrackingEnabled`（Android・iOS）と Flow イベントの転送（`onFlowEvent`）は、purchases-capacitor 15.5.0 が口に出していないので、こちらも出していない

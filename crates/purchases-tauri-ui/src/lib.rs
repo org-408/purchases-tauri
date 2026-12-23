@@ -119,6 +119,6 @@ mod tests {
     names.sort();
     names.dedup();
     assert_eq!(names.len(), COMMANDS.len());
-    assert_eq!(COMMANDS.len(), 7);
+    assert_eq!(COMMANDS.len(), 11);
   }
 }

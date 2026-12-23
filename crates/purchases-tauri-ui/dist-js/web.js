@@ -7,8 +7,26 @@ export class RevenueCatUIWeb extends WebPlugin {
     constructor() {
         super();
     }
+    /**
+     * Checkpoints require a native build, including when mock web results are enabled.
+     * @experimental This API is experimental and may be changed or removed in a future release.
+     */
     async checkpoint(_identifier, _onPassed, _params) {
         throw this.unimplemented('Checkpoints require a native iOS or Android build.');
+    }
+    /**
+     * Stores nothing because checkpoints require a native build.
+     * @experimental This API is experimental and may be changed or removed in a future release.
+     */
+    setPaywallPresenter(_presenter) {
+        return;
+    }
+    /**
+     * Allows shared checkpoint configuration code to run on web.
+     * @experimental This API is experimental and may be changed or removed in a future release.
+     */
+    setErrorDialogFactory(_factory) {
+        return;
     }
     async setMockWebResults(options) {
         this.shouldMockWebResults = options.shouldMockWebResults;

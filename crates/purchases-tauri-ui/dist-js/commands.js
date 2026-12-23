@@ -4,6 +4,10 @@
 // (__tests__/apiParity.test.ts checks).
 export const COMMANDS = {
     checkpoint: 'checkpoint',
+    completePaywallPresentation: 'complete_paywall_presentation',
+    resolveErrorDialog: 'resolve_error_dialog',
+    detachPaywallPresenter: 'detach_paywall_presenter',
+    detachErrorDialogFactory: 'detach_error_dialog_factory',
     presentPaywall: 'present_paywall',
     presentPaywallIfNeeded: 'present_paywall_if_needed',
     presentCustomerCenter: 'present_customer_center',

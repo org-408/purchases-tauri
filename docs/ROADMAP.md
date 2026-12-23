@@ -30,6 +30,7 @@
 
 ## 版
 
+- v0.2.3（#15）: purchases-capacitor 15.5.0・purchases-hybrid-common 22.2.0（RevenueCat iOS 5.114.0・Android 11.10.1）に追いつく。checkpoint の `paywallPresenter`・`errorDialogFactory`（`setPaywallPresenter`・`setErrorDialogFactory`）・`hasEntitlement`。Android は Amazon の店の部品を明示（TECH-NOTES §14）
 - v0.2.2（#10）: purchases-capacitor 15.2.0・purchases-hybrid-common 21.8.0（RevenueCat iOS 5.108.0・Android 11.8.0）に追いつく。`configure` の `deviceIdentifierCollectionMode`・`dangerousSettings.forceAllowTestStoreInReleaseBuilds`
 - v0.2.1（T14）: `configure({ apiKeys })`・`getStore()`・`apiKeyFor()`
 - v0.2.0（T13）: PC・ブラウザで browser mode（RevenueCat Web Billing。purchases-js-hybrid-mappings 20.9.0）

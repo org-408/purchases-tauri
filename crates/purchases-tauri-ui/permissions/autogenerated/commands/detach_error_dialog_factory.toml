@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-detach-error-dialog-factory"
+description = "Enables the detach_error_dialog_factory command without any pre-configured scope."
+commands.allow = ["detach_error_dialog_factory"]
+
+[[permission]]
+identifier = "deny-detach-error-dialog-factory"
+description = "Denies the detach_error_dialog_factory command without any pre-configured scope."
+commands.deny = ["detach_error_dialog_factory"]

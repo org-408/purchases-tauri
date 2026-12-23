@@ -4,6 +4,10 @@
 description = "Every command: all of purchases-capacitor-ui's API, as the Capacitor plugin exposes it, and the paywall's events"
 permissions = [
   "allow-checkpoint",
+  "allow-complete-paywall-presentation",
+  "allow-resolve-error-dialog",
+  "allow-detach-paywall-presenter",
+  "allow-detach-error-dialog-factory",
   "allow-present-paywall",
   "allow-present-paywall-if-needed",
   "allow-present-customer-center",
