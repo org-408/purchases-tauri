@@ -31,6 +31,6 @@
     "vitest": "^5.0.5"
   },
   "overrides": {
-    "@revenuecat/purchases-typescript-internal-esm": "22.2.0"
+    "@revenuecat/purchases-typescript-internal-esm": "22.2.1"
   }
 }
