@@ -9,6 +9,11 @@ import type {
 import { PAYWALL_RESULT } from '@revenuecat/purchases-typescript-internal-esm';
 
 import type {
+  CheckpointError,
+  CheckpointErrorDialog,
+  CheckpointErrorDialogFactory,
+  CheckpointErrorDialogOutcome,
+  CheckpointErrorKind,
   CheckpointParams,
   CheckpointResult,
   FlowResult,
@@ -16,6 +21,8 @@ import type {
   ObtainedProduct,
   PaywallListener,
   PaywallPresentationConfiguration,
+  PaywallPresentationParams,
+  PaywallPresenter,
   PaywallResult,
   PresentPaywallIfNeededOptions,
   PresentPaywallOptions,
@@ -26,10 +33,13 @@ import type {
 } from 'purchases-tauri-ui';
 import {
   FLOW_PRESENTATION_MODE,
+  hasEntitlement,
   IOS_PAYWALL_PRESENTATION_STYLE,
   PaywallPresentationConfiguration as PaywallPresentationConfigurationPresets,
   PURCHASE_LOGIC_RESULT,
+  PAYWALL_PRESENTATION_RESULT,
   PaywallResultEnum,
+  RevenueCatUI,
 } from 'purchases-tauri-ui';
 
 async function checkPresentPaywall(plugin: RevenueCatUIPlugin) {
@@ -204,10 +214,12 @@ async function checkCombinedOptions(plugin: RevenueCatUIPlugin) {
   });
 }
 
-async function checkCheckpoint(plugin: RevenueCatUIPlugin) {
+// Experimental APIs use the regular package exports without an opt-in.
+async function checkCheckpoint(plugin: RevenueCatUIPlugin = RevenueCatUI) {
   const remove: () => Promise<void> = await plugin.checkpoint(
     'upgrade',
     (result: CheckpointResult) => {
+      const hasPro: boolean = hasEntitlement(result, 'pro');
       const flow: FlowResult | null = result.flow;
       const customer: CustomerInfo = result.customer;
       const entitlements: ObtainedEntitlement[] | undefined = flow?.obtainedEntitlements;
@@ -232,4 +244,56 @@ async function checkCheckpoint(plugin: RevenueCatUIPlugin) {
   await (
     await plugin.checkpoint('upgrade', () => {})
   )();
+}
+
+async function checkCheckpointPresenterAndErrorDialogs(plugin: RevenueCatUIPlugin) {
+  const presenter: PaywallPresenter = (
+    params: PaywallPresentationParams,
+    completion: (result: PAYWALL_PRESENTATION_RESULT) => void,
+  ) => {
+    const checkpointIdentifier: string = params.checkpointIdentifier;
+    const customVariables: Record<string, string | number | boolean> = params.customVariables;
+    const presentationMode: FLOW_PRESENTATION_MODE = params.presentationMode;
+    const offering: PurchasesOffering = params.offering;
+    console.log(checkpointIdentifier, customVariables, presentationMode, offering);
+    completion(PAYWALL_PRESENTATION_RESULT.CONTINUED);
+    completion(PAYWALL_PRESENTATION_RESULT.CLOSED);
+    completion(PAYWALL_PRESENTATION_RESULT.NAVIGATED_BACK);
+  };
+  const asyncPresenter: PaywallPresenter = async () => {};
+  plugin.setPaywallPresenter(presenter);
+  plugin.setPaywallPresenter(asyncPresenter);
+  plugin.setPaywallPresenter(null);
+
+  const errorDialogFactory: CheckpointErrorDialogFactory = (error: CheckpointError): CheckpointErrorDialogOutcome => {
+    const kind: CheckpointErrorKind = error.kind;
+    const code: number = error.code;
+    const message: string = error.message;
+    console.log(kind, code, message);
+    const dialog: CheckpointErrorDialog = { message: 'Try again', primaryButtonTitle: 'OK' };
+    return { type: 'show', dialog };
+  };
+  const params: CheckpointParams = {
+    paywallPresenter: presenter,
+    errorDialogFactory,
+  };
+  const withNullPresenter: CheckpointParams = {
+    paywallPresenter: null,
+    errorDialogFactory: async (): Promise<CheckpointErrorDialogOutcome> => ({ type: 'useDefault' }),
+  };
+  const suppressing: CheckpointParams = { errorDialogFactory: () => ({ type: 'suppress' }) };
+  plugin.setErrorDialogFactory(errorDialogFactory);
+  await (
+    await plugin.checkpoint('upgrade', () => {}, params)
+  )();
+  await (
+    await plugin.checkpoint('upgrade', () => {}, withNullPresenter)
+  )();
+  await (
+    await plugin.checkpoint('upgrade', () => {}, suppressing)
+  )();
+  await (
+    await plugin.checkpoint('upgrade', () => {}, { errorDialogFactory: undefined })
+  )();
+  plugin.setErrorDialogFactory(null);
 }

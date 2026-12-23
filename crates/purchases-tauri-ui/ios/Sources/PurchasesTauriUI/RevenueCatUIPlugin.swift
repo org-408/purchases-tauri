@@ -25,6 +25,12 @@ public class RevenueCatUIPlugin: Plugin {
     /// the page registers that listener exactly when it passes a listener or purchase logic (guest-js/index.ts).
     fileprivate var pageHandlesPurchaseInitiated = false
 
+    /// The checkpoint calls whose page registered a paywall presenter / an error dialog factory (Capacitor:
+    /// hasListeners for checkpointPaywallPresentation / checkpointErrorDialogRequested), see Checkpoints.swift
+    var attachedPresenters = Set<String>()
+    var attachedErrorDialogFactories = Set<String>()
+    let attachedLock = NSLock()
+
     // MARK: - Initialization
 
     override init() {

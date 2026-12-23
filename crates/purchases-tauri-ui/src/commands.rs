@@ -44,6 +44,10 @@ macro_rules! commands {
 // listener commands (register_listener, remove_listener) to the Swift / Kotlin plugin itself.
 commands! {
   checkpoint => "checkpoint",
+  complete_paywall_presentation => "completePaywallPresentation",
+  resolve_error_dialog => "resolveErrorDialog",
+  detach_paywall_presenter => "detachPaywallPresenter",
+  detach_error_dialog_factory => "detachErrorDialogFactory",
   present_paywall => "presentPaywall",
   present_paywall_if_needed => "presentPaywallIfNeeded",
   present_customer_center => "presentCustomerCenter",

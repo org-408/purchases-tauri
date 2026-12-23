@@ -105,9 +105,9 @@ describe('purchases-tauri-ui has every method of purchases-capacitor-ui', () => 
   const nativeCommands: string[] = native.map(snake);
   const listenerCommands = ['register_listener', 'remove_listener'];
 
-  it('reads the 7 methods of purchases-capacitor-ui and its 7 native methods', () => {
-    expect(methods).toHaveLength(7);
-    expect(native).toHaveLength(7);
+  it('reads the 9 methods of purchases-capacitor-ui and its 11 native methods', () => {
+    expect(methods).toHaveLength(9);
+    expect(native).toHaveLength(11);
   });
 
   it('keeps definitions.ts as purchases-capacitor-ui has it', () => {

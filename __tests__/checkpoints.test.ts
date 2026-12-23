@@ -28,7 +28,12 @@ const mock = vi.hoisted(() => {
 });
 vi.mock('@tauri-apps/api/core', () => ({ invoke: mock.invoke, addPluginListener: mock.addPluginListener }));
 
-import { FLOW_PRESENTATION_MODE, RevenueCatUI } from '../crates/purchases-tauri-ui/guest-js/index';
+import {
+  FLOW_PRESENTATION_MODE,
+  PAYWALL_PRESENTATION_RESULT,
+  RevenueCatUI,
+  hasEntitlement,
+} from '../crates/purchases-tauri-ui/guest-js/index';
 
 let mockPlatform: string | undefined = 'ios';
 const result = { customer: { originalAppUserId: 'user' }, flow: null };
@@ -56,6 +61,8 @@ it('passes primitive custom variables and the requested presentation mode', asyn
     identifier: 'upgrade',
     customVariables: { name: 'Taylor', level: 12, premium: false },
     presentationMode: 'MODAL_FULL_SCREEN',
+    hasErrorDialogFactory: false,
+    useCustomPresenter: false,
     callId: expect.any(String),
   });
   expect(mock.addPluginListener).toHaveBeenCalledWith('purchases-tauri-ui', 'checkpointPassed', expect.any(Function));
@@ -72,6 +79,8 @@ it('routes each result once and detaches before invoking app code', async () => 
   expect(mock.checkpoint.mock.calls[0]![0]).toEqual({
     identifier: 'first',
     presentationMode: 'DEFAULT',
+    hasErrorDialogFactory: false,
+    useCustomPresenter: false,
     callId: expect.any(String),
   });
   expect(callId(0)).not.toBe(callId(1));
@@ -158,4 +167,84 @@ it('starts checkpoints on Android', async () => {
   const remove = await RevenueCatUI.checkpoint('upgrade', vi.fn());
   expect(mock.checkpoint).toHaveBeenCalledTimes(1);
   await remove();
+});
+
+const invoked = (command: string) =>
+  mock.invoke.mock.calls
+    .filter(([name]) => name === `plugin:purchases-tauri-ui|${command}`)
+    .map(([, options]) => options);
+const emitTo = (event: string, data: unknown) =>
+  mock.addPluginListener.mock.calls
+    .filter(([, name]) => name === event)
+    .forEach(([, , listener]) => (listener as (event: unknown) => void)(data));
+
+it('tells native about the presenter and error dialog factory, and routes their requests', async () => {
+  const presenter = vi.fn((_params: unknown, completion: (r: PAYWALL_PRESENTATION_RESULT) => void) =>
+    completion(PAYWALL_PRESENTATION_RESULT.CONTINUED),
+  );
+  const factory = vi.fn(() => ({ type: 'show' as const, dialog: { message: 'Try again', primaryButtonTitle: 'OK' } }));
+  const remove = await RevenueCatUI.checkpoint('upgrade', vi.fn(), {
+    paywallPresenter: presenter,
+    errorDialogFactory: factory,
+  });
+  expect(mock.checkpoint.mock.calls[0]![0]).toMatchObject({ hasErrorDialogFactory: true, useCustomPresenter: true });
+  const id = callId();
+  emitTo('checkpointPaywallPresentation', { callId: id, requestId: 'p1', params: { checkpointIdentifier: 'upgrade' } });
+  expect(presenter).toHaveBeenCalledWith(
+    { checkpointIdentifier: 'upgrade', customVariables: {} },
+    expect.any(Function),
+  );
+  expect(invoked('complete_paywall_presentation')).toEqual([{ requestId: 'p1', result: 'CONTINUED' }]);
+  emitTo('checkpointErrorDialogRequested', { callId: id, requestId: 'e1', error: { kind: 'flowActionFailed' } });
+  await vi.waitFor(() =>
+    expect(invoked('resolve_error_dialog')).toEqual([
+      { requestId: 'e1', type: 'show', message: 'Try again', buttonTitle: 'OK' },
+    ]),
+  );
+  await remove();
+  expect(invoked('detach_paywall_presenter')).toEqual([{ callId: id, activeRequestId: null }]);
+  expect(invoked('detach_error_dialog_factory')).toEqual([{ callId: id }]);
+});
+
+it('uses the app-wide presenter and factory, and lets a call override them', async () => {
+  const globalPresenter = vi.fn();
+  RevenueCatUI.setPaywallPresenter(globalPresenter);
+  RevenueCatUI.setErrorDialogFactory(() => ({ type: 'suppress' }));
+  await RevenueCatUI.checkpoint('a', vi.fn());
+  expect(mock.checkpoint.mock.calls[0]![0]).toMatchObject({ hasErrorDialogFactory: true, useCustomPresenter: true });
+  await RevenueCatUI.checkpoint('b', vi.fn(), { paywallPresenter: null });
+  expect(mock.checkpoint.mock.calls[1]![0]).toMatchObject({ hasErrorDialogFactory: true, useCustomPresenter: false });
+  RevenueCatUI.setPaywallPresenter(null);
+  RevenueCatUI.setErrorDialogFactory(null);
+  await RevenueCatUI.checkpoint('c', vi.fn());
+  expect(mock.checkpoint.mock.calls[2]![0]).toMatchObject({ hasErrorDialogFactory: false, useCustomPresenter: false });
+});
+
+it('uses the default error dialog when the factory throws or returns an invalid outcome', async () => {
+  await RevenueCatUI.checkpoint('upgrade', vi.fn(), {
+    errorDialogFactory: () => {
+      throw new Error('boom');
+    },
+  });
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+  emitTo('checkpointErrorDialogRequested', { callId: callId(), requestId: 'e1', error: {} });
+  await vi.waitFor(() => expect(invoked('resolve_error_dialog')).toEqual([{ requestId: 'e1', type: 'useDefault' }]));
+  warn.mockRestore();
+});
+
+it('reports NAVIGATED_BACK when the presenter throws', async () => {
+  await RevenueCatUI.checkpoint('upgrade', vi.fn(), {
+    paywallPresenter: () => {
+      throw new Error('boom');
+    },
+  });
+  emitTo('checkpointPaywallPresentation', { callId: callId(), requestId: 'p1', params: {} });
+  expect(invoked('complete_paywall_presentation')).toEqual([{ requestId: 'p1', result: 'NAVIGATED_BACK' }]);
+});
+
+it('hasEntitlement reads the active entitlements of the snapshot, case-sensitively', () => {
+  const checkpointResult = { flow: null, customer: { entitlements: { active: { pro: {} } } } } as never;
+  expect(hasEntitlement(checkpointResult, 'pro')).toBe(true);
+  expect(hasEntitlement(checkpointResult, 'Pro')).toBe(false);
+  expect(hasEntitlement(checkpointResult, 'toString')).toBe(false);
 });

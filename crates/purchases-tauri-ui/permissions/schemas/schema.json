@@ -307,6 +307,42 @@
           "markdownDescription": "Denies the checkpoint command without any pre-configured scope."
         },
         {
+          "description": "Enables the complete_paywall_presentation command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-complete-paywall-presentation",
+          "markdownDescription": "Enables the complete_paywall_presentation command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the complete_paywall_presentation command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-complete-paywall-presentation",
+          "markdownDescription": "Denies the complete_paywall_presentation command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the detach_error_dialog_factory command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-detach-error-dialog-factory",
+          "markdownDescription": "Enables the detach_error_dialog_factory command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the detach_error_dialog_factory command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-detach-error-dialog-factory",
+          "markdownDescription": "Denies the detach_error_dialog_factory command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the detach_paywall_presenter command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-detach-paywall-presenter",
+          "markdownDescription": "Enables the detach_paywall_presenter command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the detach_paywall_presenter command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-detach-paywall-presenter",
+          "markdownDescription": "Denies the detach_paywall_presenter command without any pre-configured scope."
+        },
+        {
           "description": "Enables the present_customer_center command without any pre-configured scope.",
           "type": "string",
           "const": "allow-present-customer-center",
@@ -367,6 +403,18 @@
           "markdownDescription": "Denies the remove_listener command without any pre-configured scope."
         },
         {
+          "description": "Enables the resolve_error_dialog command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-resolve-error-dialog",
+          "markdownDescription": "Enables the resolve_error_dialog command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the resolve_error_dialog command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-resolve-error-dialog",
+          "markdownDescription": "Denies the resolve_error_dialog command without any pre-configured scope."
+        },
+        {
           "description": "Enables the resume_purchase_initiated command without any pre-configured scope.",
           "type": "string",
           "const": "allow-resume-purchase-initiated",
@@ -403,10 +451,10 @@
           "markdownDescription": "Denies the resume_purchase_logic_restore command without any pre-configured scope."
         },
         {
-          "description": "Every command: all of purchases-capacitor-ui's API, as the Capacitor plugin exposes it, and the paywall's events\n#### This default permission set includes:\n\n- `allow-checkpoint`\n- `allow-present-paywall`\n- `allow-present-paywall-if-needed`\n- `allow-present-customer-center`\n- `allow-resume-purchase-initiated`\n- `allow-resume-purchase-logic-purchase`\n- `allow-resume-purchase-logic-restore`\n- `allow-register-listener`\n- `allow-remove-listener`",
+          "description": "Every command: all of purchases-capacitor-ui's API, as the Capacitor plugin exposes it, and the paywall's events\n#### This default permission set includes:\n\n- `allow-checkpoint`\n- `allow-complete-paywall-presentation`\n- `allow-resolve-error-dialog`\n- `allow-detach-paywall-presenter`\n- `allow-detach-error-dialog-factory`\n- `allow-present-paywall`\n- `allow-present-paywall-if-needed`\n- `allow-present-customer-center`\n- `allow-resume-purchase-initiated`\n- `allow-resume-purchase-logic-purchase`\n- `allow-resume-purchase-logic-restore`\n- `allow-register-listener`\n- `allow-remove-listener`",
           "type": "string",
           "const": "default",
-          "markdownDescription": "Every command: all of purchases-capacitor-ui's API, as the Capacitor plugin exposes it, and the paywall's events\n#### This default permission set includes:\n\n- `allow-checkpoint`\n- `allow-present-paywall`\n- `allow-present-paywall-if-needed`\n- `allow-present-customer-center`\n- `allow-resume-purchase-initiated`\n- `allow-resume-purchase-logic-purchase`\n- `allow-resume-purchase-logic-restore`\n- `allow-register-listener`\n- `allow-remove-listener`"
+          "markdownDescription": "Every command: all of purchases-capacitor-ui's API, as the Capacitor plugin exposes it, and the paywall's events\n#### This default permission set includes:\n\n- `allow-checkpoint`\n- `allow-complete-paywall-presentation`\n- `allow-resolve-error-dialog`\n- `allow-detach-paywall-presenter`\n- `allow-detach-error-dialog-factory`\n- `allow-present-paywall`\n- `allow-present-paywall-if-needed`\n- `allow-present-customer-center`\n- `allow-resume-purchase-initiated`\n- `allow-resume-purchase-logic-purchase`\n- `allow-resume-purchase-logic-restore`\n- `allow-register-listener`\n- `allow-remove-listener`"
         }
       ]
     }

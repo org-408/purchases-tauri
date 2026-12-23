@@ -1,5 +1,9 @@
 import { PAYWALL_RESULT } from '@revenuecat/purchases-typescript-internal-esm';
-/** How the native SDK presents the flow selected by a checkpoint. */
+/**
+ * How the native SDK presents the flow selected by a checkpoint.
+ *
+ * @experimental This API is experimental and may be changed or removed in a future release.
+ */
 export var FLOW_PRESENTATION_MODE;
 (function (FLOW_PRESENTATION_MODE) {
     /** Let the native SDK choose how to present the flow. */
@@ -48,3 +52,17 @@ export const PaywallPresentationConfiguration = {
 };
 // Using the enum from purchases-typescript-internal-esm instead of defining our own
 export { PAYWALL_RESULT as PaywallResultEnum };
+/**
+ * How an app-owned checkpoint paywall presentation ended.
+ *
+ * @experimental This API is experimental and may be changed or removed in a future release.
+ */
+export var PAYWALL_PRESENTATION_RESULT;
+(function (PAYWALL_PRESENTATION_RESULT) {
+    /** The user continued. Permit checkpoint continuation after purchase synchronization. */
+    PAYWALL_PRESENTATION_RESULT["CONTINUED"] = "CONTINUED";
+    /** The user closed the paywall. Permit checkpoint continuation after purchase synchronization. */
+    PAYWALL_PRESENTATION_RESULT["CLOSED"] = "CLOSED";
+    /** The user navigated back. Stop the checkpoint without calling `onPassed`. */
+    PAYWALL_PRESENTATION_RESULT["NAVIGATED_BACK"] = "NAVIGATED_BACK";
+})(PAYWALL_PRESENTATION_RESULT || (PAYWALL_PRESENTATION_RESULT = {}));
