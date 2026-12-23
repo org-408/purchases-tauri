@@ -59,7 +59,7 @@ for (const crate of CRATES) {
   const swift = `crates/${crate}/ios/Package.swift`;
   writeFileSync(swift, read(swift).replace(`.git", exact: "${phc}"`, `.git", exact: "${nextPhc}"`));
   const gradle = `crates/${crate}/android/build.gradle.kts`;
-  writeFileSync(gradle, read(gradle).replace(/(purchases-hybrid-common(?:-ui)?):[\d.]+/g, `$1:${nextPhc}`));
+  writeFileSync(gradle, read(gradle).replace(/(purchases-hybrid-common(?:-[a-z]+)*):[\d.]+/g, `$1:${nextPhc}`));
   const path = `crates/${crate}/package.json`;
   const pkg = readJson(path);
   for (const name of [TYPES, MAPPINGS]) if (pkg.dependencies[name]) pkg.dependencies[name] = nextPhc;
