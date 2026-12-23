@@ -13,7 +13,7 @@ import Tauri
 public class PurchasesPlugin: Plugin, PurchasesDelegate {
     private let platformFlavor = "tauri"
     /// purchases-tauri's version (Cargo.toml and package.json)
-    private let platformVersion = "0.2.3"
+    private let platformVersion = "0.2.4"
 
     private let customerInfoKey = "customerInfo"
     private let transactionKey = "transaction"

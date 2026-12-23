@@ -18,7 +18,7 @@ name.
   [`purchases-hybrid-common`](https://github.com/RevenueCat/purchases-hybrid-common), the layer RevenueCat's Capacitor,
   React Native and Flutter SDKs share, exactly as the Capacitor plugin calls it. Only the bridge differs: Capacitor's
   plugin call is Tauri's `Invoke`, and Rust passes each call through. Always on the latest release of the common layer
-  (now 22.2.0, with RevenueCat iOS 5.114.0 and Android 11.10.1).
+  (now 22.2.1, with RevenueCat iOS 5.114.0 and Android 11.10.1).
 - **One API on every platform, as React Native.** Off iOS and Android (a desktop webview, a plain browser) the same
   `Purchases` answers in react-native-purchases' "browser mode": a port of its browser module buys with RevenueCat's
   [Web Billing](https://www.revenuecat.com/docs/web/web-billing/overview) through RevenueCat's own
@@ -28,7 +28,7 @@ name.
 - **Checked against upstream.** A test reads the installed Capacitor packages and fails if any of their methods is
   missing from the TypeScript API, the Rust commands, the permissions, the Swift plugin or the Kotlin plugin.
 
-Status: `v0.2.3`, not published to crates.io or npm yet. Tested on the iOS Simulator (iOS 27) and an Android emulator
+Status: `v0.2.4`, not published to crates.io or npm yet. Tested on the iOS Simulator (iOS 27) and an Android emulator
 (Android 16) with real RevenueCat offerings and Google Play test purchases (see [Testing](#testing)). The browser
 mode has unit tests; its first app is Fabloom's desktop app (macOS, Web Billing sandbox).
 
@@ -53,14 +53,14 @@ Until the packages are published, use the git tag.
 ```toml
 # src-tauri/Cargo.toml
 [dependencies]
-purchases-tauri = { git = "https://github.com/org-408/purchases-tauri", tag = "v0.2.3" }
-purchases-tauri-ui = { git = "https://github.com/org-408/purchases-tauri", tag = "v0.2.3" } # paywalls / Customer Center
+purchases-tauri = { git = "https://github.com/org-408/purchases-tauri", tag = "v0.2.4" }
+purchases-tauri-ui = { git = "https://github.com/org-408/purchases-tauri", tag = "v0.2.4" } # paywalls / Customer Center
 ```
 
 ```jsonc
 // package.json (pnpm reads a package in a subfolder of a git repository)
-"purchases-tauri": "git+https://github.com/org-408/purchases-tauri.git#v0.2.3&path:/crates/purchases-tauri",
-"purchases-tauri-ui": "git+https://github.com/org-408/purchases-tauri.git#v0.2.3&path:/crates/purchases-tauri-ui"
+"purchases-tauri": "git+https://github.com/org-408/purchases-tauri.git#v0.2.4&path:/crates/purchases-tauri",
+"purchases-tauri-ui": "git+https://github.com/org-408/purchases-tauri.git#v0.2.4&path:/crates/purchases-tauri-ui"
 ```
 
 npm apps (not pnpm) cannot read a package in a subfolder of a git repository (npm ignores `path:` and installs the
@@ -71,7 +71,7 @@ repository root). Read it from GitHub Packages instead: `scripts/publish.sh` (ru
 ```jsonc
 // .npmrc: @org-408:registry=https://npm.pkg.github.com
 //         //npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
-"purchases-tauri": "npm:@org-408/purchases-tauri@0.2.3"
+"purchases-tauri": "npm:@org-408/purchases-tauri@0.2.4"
 ```
 
 The built JavaScript (`dist-js/`) is committed, so the npm packages need no build step.
