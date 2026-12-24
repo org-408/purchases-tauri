@@ -37,7 +37,10 @@
 
 ## 6. RC の新しい版を取り込む（設計図 §4.5）
 
-1. 毎日 9:00（日本時間）に org-408/writer-server（`apps/web/lib/upstream-follow.ts`。GitHub App は org-408-dep-keeper）が develop を取り出して `scripts/follow-upstream.sh` を回す。`scripts/follow-upstream.mjs` が `purchases-hybrid-common` か purchases-capacitor の新しい版を見つけたら、ブランチを push して PR を作る（Swift 2・Gradle 2・TS の型と js mappings・`package.json` の Capacitor 版と `overrides` を同時に。本文に受け口の差分）。PR には CI が付かないので、マージの前にそのブランチで手元 CI（`/ci-local`）を回す。受け口の Swift を変えたときは手元で iOS を組む。手で回すときは `scripts/follow-upstream.sh`（`--check` なら push も PR もせず、何をするかだけ言う）。2026-12-16 までは `.github/workflows/follow-upstream.yml`
-2. 口が増えた・消えたら `apiParity` が落ちる。**設定の引数が増えたのは落ちない**ので、差分を読む
-3. Capacitor 版の受け口（`PurchasesPlugin.swift`・`.kt`・`RevenueCatUIPlugin.*`・`index.ts`）に版の番号以外の変更があったら、同じ差分をこちらに写す（`git diff <前の版> <新しい版> -- src ios android purchases-capacitor-ui/src purchases-capacitor-ui/ios purchases-capacitor-ui/android`）
-4. 移植を AI CLI にさせるときの指示書は `scripts/port-upstream.md`、移植の確かめは `bash scripts/port-checks.sh`（`ci.yml` の中身を段ごとに回す。走らせ役は org-408/dep-keeper の `scripts/port.mjs`）。層・版の場所・確かめが変わったら、この 2 つも直す
+1. 毎日 9:00（日本時間）に org-408/writer-server（`apps/web/lib/upstream-follow.ts`。GitHub App は org-408-dep-keeper）が develop を取り出して `scripts/follow-upstream.sh` を回す。`scripts/follow-upstream.mjs` が `purchases-hybrid-common` か purchases-capacitor の新しい版を見つけたら、ブランチを push して PR を作る（Swift 2・Gradle 2・TS の型と js mappings・`package.json` の Capacitor 版と `overrides` を同時に。本文に受け口の差分）。PR には CI が付かない。手で回すときは `scripts/follow-upstream.sh`（`--check` なら push も PR もせず、何をするかだけ言う）。2026-12-16 までは `.github/workflows/follow-upstream.yml`
+2. 2026-12-24 から、その PR の移植・マージ・tag・公開は自動。org-408/writer-server（`apps/web/lib/upstream-port/`）が 1 時間ごとに PR を探し、Xcode Cloud の Mac（org-408/kit-port-host）で移植して確かめ、org-408/dep-keeper の決まりと校閲役の AI が判定する。止める理由が無ければ、`Port-Job:` の行を持つコミットを積んで `local-ci` の印を付け、develop にマージして `scripts/tag.sh` を回す（続けて `scripts/publish.sh`。公開の鍵が writer-server に無い間は、tag まで出して「公開は手で」と知らせる）。写すコードが無い版上げでは、こちらの版は上がらず、マージだけして tag は打たない
+   - 確かめが落ちた・決まりか校閲役が止めた・途中で develop が進んだときは、PR を開いたまま、理由をコメントとメールで知らせる。そのときは下の 3〜5 を手で行い、マージの前にそのブランチで手元 CI（`/ci-local`）を回す（受け口の Swift を変えたら手元で iOS を組む）
+   - bot 以外のコミットがある PR には手を出さない。人が引き取るときは、そのブランチに push する
+3. 口が増えた・消えたら `apiParity` が落ちる。**設定の引数が増えたのは落ちない**ので、差分を読む
+4. Capacitor 版の受け口（`PurchasesPlugin.swift`・`.kt`・`RevenueCatUIPlugin.*`・`index.ts`）に版の番号以外の変更があったら、同じ差分をこちらに写す（`git diff <前の版> <新しい版> -- src ios android purchases-capacitor-ui/src purchases-capacitor-ui/ios purchases-capacitor-ui/android`）
+5. 自動の移植が読む指示書は `scripts/port-upstream.md`、移植の確かめは `bash scripts/port-checks.sh`（`ci.yml` の中身を段ごとに回す。走らせ役は org-408/dep-keeper の `scripts/port.mjs`）。層・版の場所・確かめが変わったら、この 2 つも直す
