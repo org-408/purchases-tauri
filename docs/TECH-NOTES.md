@@ -17,7 +17,7 @@
 | `ios/Tests`・`android/src/test`                                    | `ios/Tests/...`・`android/src/test/...`                                                      | 同じ中身を Tauri の `Invoke`・Channel で                                                                   |
 | `apitesters/`                                                      | `apitesters/`・`purchases-capacitor-ui/apitesters/`                                          | import 先を `purchases-tauri`・`purchases-tauri-ui` に替えるだけ                                           |
 
-- 元の版: purchases-capacitor **15.5.0**（最初の移植は 2026-11-13 の main `2161977`。14.1.0 の口。2026-12-13 に #10 で 15.2.0 の `configure` の設定 2 つを写した。v0.2.3 で 15.5.0 の checkpoint の追加〈§14〉を写した）
+- 元の版: purchases-capacitor **15.5.1**（最初の移植は 2026-11-13 の main `2161977`。14.1.0 の口。2026-12-13 に #10 で 15.2.0 の `configure` の設定 2 つを写した。v0.2.3 で 15.5.0 の checkpoint の追加〈§14〉を写した。15.5.1 は版の数字だけの変化で、写すものはない）
 - 共通部品（`purchases-hybrid-common`）は 22.2.1（RevenueCat iOS 5.114.0・Android 11.10.1）。22.0.0 で Android の Amazon の店が別の部品（`purchases-hybrid-common-store-amazon`）に分かれ、purchases-capacitor 15.5.0 はそれを明示して入れる。purchases-tauri の `android/build.gradle.kts` も同じにした。iOS は SPM、Android は Maven、TS の型（`@revenuecat/purchases-typescript-internal-esm`）も同じ版。Capacitor 版のパッケージは少し古い版の型を連れてくるので、根の `package.json` の `overrides` で 1 版にそろえる
 - `platformFlavor` は `"tauri"`、版は purchases-tauri の版（`0.1.0`）。RC のサーバーが知らない値をどう扱うかは RC に確かめていない（§7）
 
