@@ -2433,7 +2433,7 @@ dependencies = [
 
 [[package]]
 name = "purchases-tauri"
-version = "0.2.2"
+version = "0.2.5"
 dependencies = [
  "serde",
  "serde_json",
@@ -2444,7 +2444,7 @@ dependencies = [
 
 [[package]]
 name = "purchases-tauri-ui"
-version = "0.2.2"
+version = "0.2.5"
 dependencies = [
  "serde",
  "serde_json",

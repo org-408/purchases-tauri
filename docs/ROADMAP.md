@@ -31,6 +31,7 @@
 
 ## 版
 
+- v0.2.5: purchases-capacitor 15.5.1・purchases-hybrid-common 22.3.0（RevenueCat iOS 5.114.0・Android 11.11.0）に追いつく。版の固定の更新だけで、写すコードはない（口・型の変化なし）
 - v0.2.3（#15）: purchases-capacitor 15.5.0・purchases-hybrid-common 22.2.0（RevenueCat iOS 5.114.0・Android 11.10.1）に追いつく。checkpoint の `paywallPresenter`・`errorDialogFactory`（`setPaywallPresenter`・`setErrorDialogFactory`）・`hasEntitlement`。Android は Amazon の店の部品を明示（TECH-NOTES §14）
 - v0.2.4（#16）: purchases-hybrid-common 22.2.1（JS の対応表で logIn の利用者 ID を保つ不具合直し。RevenueCat iOS 5.114.0・Android 11.10.1 は同じ。口の変化なし）
 - v0.2.2（#10）: purchases-capacitor 15.2.0・purchases-hybrid-common 21.8.0（RevenueCat iOS 5.108.0・Android 11.8.0）に追いつく。`configure` の `deviceIdentifierCollectionMode`・`dangerousSettings.forceAllowTestStoreInReleaseBuilds`

@@ -1,6 +1,6 @@
 {
   "name": "purchases-tauri-workspace",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "private": true,
   "description": "purchases-tauri and purchases-tauri-ui: RevenueCat's Capacitor plugins ported to Tauri 2",
   "license": "MIT",
