@@ -115,6 +115,11 @@ SPM の部品の資源（RevenueCatUI のペイウォールの型・字体・訳
 - `scripts/publish.sh <tag>`（`scripts/tag.sh` が tag を打ったあとに呼ぶ。2026-12-16 までは `publish.yml`）が tag の `crates/purchases-tauri` を `@org-408/purchases-tauri` として GitHub Packages（org の非公開）に公開する。GitHub Packages は scope つきの名前しか受けないので、**公開のときだけ**名前を書き換える（ソースの `package.json` は `purchases-tauri` のまま。Fabloom の git 依存・`apiParity` に影響しない）。版は tag と同じ（Cargo の tag と揃う）
 - アプリは `"purchases-tauri": "npm:@org-408/purchases-tauri@<版>"`（npm のエイリアス）で読む。app-platform の peer `purchases-tauri` は、エイリアスのキーの名前で満たされる（空のプロジェクトで `npm ls` がエラーなしで、`node_modules/purchases-tauri` ができるのを確かめた）。tgz へのエイリアスは `aliases only work for registry deps` で失敗するので、必ず registry 経由
 - 読むリポジトリごとに、パッケージの Manage Actions access で Read を足す（UI だけ。足し忘れると CI の `npm ci` が 403）。Rust 側は今までどおり git の tag と deploy key（1 つの鍵は 1 リポジトリにしか登録できないので、読むアプリごとに別の鍵）
+- **2026-12-25 から、npm のアプリには印 `npm-v<版>` で渡す**（org-408/writer-server#167）。`scripts/npm-tag.sh` が、配るファイル（`dist-js`・`README.md`・`package.json`）だけを根に置いたコミットを作って印を付ける。アプリは `"purchases-tauri": "github:org-408/purchases-tauri#npm-v<版>"` で読む。名前の書き換えもエイリアスも要らない
+  - 理由: GitHub Packages に書けるのは classic PAT か Actions の `GITHUB_TOKEN` だけ（公式の文書）。Actions は課金の側（支払いか上限）の理由で始まらず、PAT は増やさない。印なら、版を出す writer-server の GitHub App（この repo への push）だけで足りる
+  - `scripts` は外す。npm は git から入れるとき `build` などがあると、依存を入れて組み立て直そうとする
+  - 確かめた: npm 11 の `npm install`・`npm ci` で入り、`dist-js` は GitHub Packages の 0.2.5 と同じ
+  - GitHub Packages の 0.2.1〜0.2.5 は残す。`scripts/publish.sh` は手で打つときだけ使う
 - `purchases-tauri-ui` はまだ公開していない（使うアプリが出たら同じ形で足す）
 
 ## 14. checkpoint の presenter・エラーダイアログ・`hasEntitlement`（v0.2.3・purchases-capacitor 15.5.0）

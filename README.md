@@ -64,15 +64,14 @@ purchases-tauri-ui = { git = "https://github.com/org-408/purchases-tauri", tag =
 ```
 
 npm apps (not pnpm) cannot read a package in a subfolder of a git repository (npm ignores `path:` and installs the
-repository root). Read it from GitHub Packages instead: `scripts/publish.sh` (run by `scripts/tag.sh`) publishes each tag's
-`crates/purchases-tauri` as `@org-408/purchases-tauri` (org-private; give the app's repository Read in the package's
-"Manage Actions access"), and the app aliases it back to the name the code imports:
+repository root). They read the tag `npm-v…` instead: `scripts/npm-tag.sh` (run by `scripts/tag.sh`) puts the built files of
+`crates/purchases-tauri` at the root of a commit of its own for each release.
 
 ```jsonc
-// .npmrc: @org-408:registry=https://npm.pkg.github.com
-//         //npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
-"purchases-tauri": "npm:@org-408/purchases-tauri@0.2.5"
+"purchases-tauri": "github:org-408/purchases-tauri#npm-v0.2.5"
 ```
+
+Versions up to 0.2.5 are also in GitHub Packages, as `@org-408/purchases-tauri`.
 
 The built JavaScript (`dist-js/`) is committed, so the npm packages need no build step.
 
