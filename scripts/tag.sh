@@ -7,14 +7,14 @@
 #   scripts/tag.sh <sha>    指定のコミットに打つ（版を上げる前の変更に付け直すとき）
 #
 # 版（下の PKGS の package.json と、Cargo.toml の workspace.package.version）が揃っていなければ止める。
-# 印がもうあれば打たない（何度打ってもよい）。そのあと scripts/publish.sh で @org-408/purchases-tauri を出す。
+# 印がもうあれば打たない（何度打ってもよい）。そのあと scripts/npm-tag.sh で npm のアプリ向けの印 npm-v<版> を打つ。
 set -euo pipefail
 
 BRANCH=develop
 # 版を揃える package.json（先頭の版が印になる）
 PKGS="package.json crates/purchases-tauri/package.json crates/purchases-tauri-ui/package.json"
-# 印を打ったあと（もうあったときも）にすること: npm のアプリ向けに GitHub Packages へ出す（もう出ていれば何もしない）
-after_tag() { bash "${root}/scripts/publish.sh" "$1"; }
+# 印を打ったあと（もうあったときも）にすること: npm のアプリ向けの印を打つ（もうあれば何もしない）
+after_tag() { bash "${root}/scripts/npm-tag.sh" "$1"; }
 
 say() { printf '%s\n' "tag: $*"; }
 die() {

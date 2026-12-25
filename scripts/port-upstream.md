@@ -192,7 +192,7 @@ TypeScript:
 
 `README.md`（英語）:
 
-- `Status:` の版、Install の `tag = "v…"`・`#v…`・`npm:@org-408/purchases-tauri@…`
+- `Status:` の版、Install の `tag = "v…"`・`#v…`・`#npm-v…`（「Versions up to 0.2.5 are also in GitHub Packages」の版は上げない）
 - 「How it works」より前の箇条書きの PHC の版と RevenueCat の SDK の版、口の数
 - 振る舞いが Capacitor 版と違う所ができたら「Differences from the Capacitor plugins」
 - 下限の OS が変わったら「Requirements」

@@ -26,7 +26,7 @@
 | T12 | 共通部品の版を上げる PR を自動で作る流れ（`.github/workflows/follow-upstream.yml`。purchases-capacitor も追う。CI は流れが起こす。#7）を、マージまで自動にするか決める                                                     |      |
 | T13 | PC・ブラウザでも本物で答える（#4）: react-native-purchases の browser mode（`src/browser/nativeModule.ts`）を Capacitor 版の口の形に写す（`guest-js/browser.ts`）。`purchaseSubscriptionOption`・言語・メールは RN と違えて通す。Fabloom T154 の D2 案 1（2026-11-18） | v0.2.0 |
 | T14 | 鍵と店の選び分けも SDK に（2026-11-18 ユーザー「SDK に入れて」）: `configure({ apiKeys })`（RC の店の名前で全部の鍵を渡し、端末の店の鍵を取る）・`getStore()`・`apiKeyFor()`。アプリが端末で分ける所をなくす | v0.2.1 |
-| T15 | npm のアプリ（Mnemosyne Loom #615）が読めるように、tag ごとに `@org-408/purchases-tauri` を GitHub Packages へ公開する（`publish.yml`。名前は公開のときだけ書き換える）。v0.2.1 は手で公開 | ✅ |
+| T15 | npm のアプリ（Mnemosyne Loom #615）が読めるように、tag ごとに `@org-408/purchases-tauri` を GitHub Packages へ公開する（`publish.yml`。名前は公開のときだけ書き換える）。v0.2.1 は手で公開。2026-12-25 から印 `npm-v<版>` で渡す（TECH-NOTES §13） | ✅ |
 | T17 | 上流の版の移植を自動にする（org-408/writer-server#169 の段階 1）: AI CLI が従う指示書 `scripts/port-upstream.md` と、移植の確かめ `scripts/port-checks.sh` | ✅ |
 
 ## 版

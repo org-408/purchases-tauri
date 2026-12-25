@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # tag の crates/purchases-tauri を、npm のアプリ（Mnemosyne Loom）向けに `@org-408/purchases-tauri` として
 # GitHub Packages（org の非公開）に出す（docs/TECH-NOTES.md）。2026-12-16 から GitHub Actions の publish.yml を使わない
-# （従量課金を止めた）。scripts/tag.sh が tag を打ったあとに呼ぶ。手で打ってもよい。
+# （従量課金を止めた）。2026-12-25 から scripts/tag.sh はこれを呼ばない（scripts/npm-tag.sh の印を npm から読む）。
+# GitHub Packages の版を読むアプリが残っている間、要るときだけ手で打つ。
 #
 #   scripts/publish.sh v0.2.2             その tag を出す（もう出ていれば何もしない）
 #   scripts/publish.sh --dry-run v0.2.2   出さずに npm publish --dry-run まで
