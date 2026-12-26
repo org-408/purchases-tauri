@@ -95,7 +95,7 @@ class PurchasesPlugin(private val activity: Activity) : Plugin(activity) {
     companion object {
         private const val PLATFORM_NAME = "tauri"
         /** purchases-tauri's version (Cargo.toml and package.json) */
-        private const val PLUGIN_VERSION = "0.2.5"
+        private const val PLUGIN_VERSION = "0.2.6"
 
         private const val CUSTOMER_INFO_KEY = "customerInfo"
     }

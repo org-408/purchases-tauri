@@ -6,7 +6,7 @@ RevenueCat for Tauri 2 on iOS and Android: a port of
 plugin, with the same names, arguments, results and errors.
 
 This folder is both the Rust crate (the Tauri plugin, with its Swift and Kotlin code) and the npm package (the
-TypeScript API in `guest-js/`, built to `dist-js/`). See the [repository's README](../../README.md) for installing and
+TypeScript API in `guest-js/`, built to `dist-js/`). See the [repository's README](https://github.com/org-408/purchases-tauri#readme) for installing and
 using it, and `purchases-tauri-ui` for RevenueCat's paywalls and Customer Center.
 
 MIT. Portions are derived from purchases-capacitor, © RevenueCat, Inc. (MIT).

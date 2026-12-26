@@ -13,7 +13,7 @@
 | T5  | README（英語）・ROADMAP・WORKFLOW・TECH-NOTES・CI・共通部品の版を上げる流れ                                                                                                                                                                                                                                                | ✅                                         |
 | T6  | `v0.1.0`                                                                                                                                                                                                                                                                                                                   | ✅                                         |
 | T6b | `Package.swift` に macOS の下限（10.15）を足す。SwiftPM は全部の平台を確かめ、書かないと macOS 10.13 になり、共通部品（10.15）より低くて組めない（develop の CI の Xcode で発覚。手元の Xcode 27 では通っていた）。`v0.1.1` | ✅ |
-| T7  | iOS の実機（サンドボックス）で購入・復元・ペイウォール・Customer Center を通す（シミュレーターはサンドボックスにサインインできない。T149 §5.7）。試験用アプリはユーザーの iPhone に入れてあり、起動時の手順は通った。［buy］か［paywall］→ 購入で、サンドボックスのアカウント（`atelierflowlab+fabloom-sbx@gmail.com`）のパスワードはユーザーが入れる                                                                                                                | 未（ユーザーの iPhone で）                 |
+| T7  | iOS の実機（サンドボックス）で購入・復元・ペイウォール・Customer Center を通す（シミュレーターはサンドボックスにサインインできない。T149 §5.7）。試験用アプリはユーザーの iPhone に入れてあり、起動時の手順は通った。［buy］か［paywall］→ 購入で、サンドボックスのアカウントのパスワードはユーザーが入れる                                                                                                                | 未（ユーザーの iPhone で）                 |
 
 ## Phase 1: Fabloom が使う・公開する
 
@@ -22,7 +22,7 @@
 | T8  | Fabloom が乗り換える: Tauri のモバイル化の後、`platform.ts` に `createStorePurchases(<purchases-tauri の Purchases>, 鍵)` を渡す（Fabloom の T153。このリポジトリの作業ではない）                                                                                     |      |
 | T9  | RC に `platformFlavor: "tauri"` の扱いを確かめる（知らない値をどう数えるか）                                                                                                                                                                                         |      |
 | T10 | iOS・Android を CI で組む（今は手元だけ。CI は Linux で Rust・TS。Mac の分は develop への push だけにする予定）。Maestro の e2e（purchases-capacitor の `e2e-tests/`）を写すか決める                                                                                 |      |
-| T11 | 公開: crates.io（`purchases-tauri`・`purchases-tauri-ui`。`Cargo.toml` の `publish = false` を外す）と npm。要望の受け方を決める。RC に公式の包みとして引き取ってもらう道も（T149 §6）                                                                               |      |
+| T11 | 公開: crates.io（`purchases-tauri`・`purchases-tauri-ui`。`Cargo.toml` の `publish = false` を外す）と npm。要望の受け方を決める。RC に公式の包みとして引き取ってもらう道も（T149 §6）                                                                               | ✅ v0.2.6 |
 | T12 | 共通部品の版を上げる PR を自動で作る流れ（`.github/workflows/follow-upstream.yml`。purchases-capacitor も追う。CI は流れが起こす。#7）を、マージまで自動にするか決める                                                     |      |
 | T13 | PC・ブラウザでも本物で答える（#4）: react-native-purchases の browser mode（`src/browser/nativeModule.ts`）を Capacitor 版の口の形に写す（`guest-js/browser.ts`）。`purchaseSubscriptionOption`・言語・メールは RN と違えて通す。Fabloom T154 の D2 案 1（2026-11-18） | v0.2.0 |
 | T14 | 鍵と店の選び分けも SDK に（2026-11-18 ユーザー「SDK に入れて」）: `configure({ apiKeys })`（RC の店の名前で全部の鍵を渡し、端末の店の鍵を取る）・`getStore()`・`apiKeyFor()`。アプリが端末で分ける所をなくす | v0.2.1 |
@@ -31,6 +31,7 @@
 
 ## 版
 
+- v0.2.6（T11）: crates.io と npm への最初の公開。`LICENSE` を各パッケージに同梱（コードの変化なし）
 - v0.2.5: purchases-capacitor 15.5.1・purchases-hybrid-common 22.3.0（RevenueCat iOS 5.114.0・Android 11.11.0）に追いつく。版の固定の更新だけで、写すコードはない（口・型の変化なし）
 - v0.2.3（#15）: purchases-capacitor 15.5.0・purchases-hybrid-common 22.2.0（RevenueCat iOS 5.114.0・Android 11.10.1）に追いつく。checkpoint の `paywallPresenter`・`errorDialogFactory`（`setPaywallPresenter`・`setErrorDialogFactory`）・`hasEntitlement`。Android は Amazon の店の部品を明示（TECH-NOTES §14）
 - v0.2.4（#16）: purchases-hybrid-common 22.2.1（JS の対応表で logIn の利用者 ID を保つ不具合直し。RevenueCat iOS 5.114.0・Android 11.10.1 は同じ。口の変化なし）

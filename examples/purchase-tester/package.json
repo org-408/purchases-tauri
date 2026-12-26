@@ -11,8 +11,8 @@
   },
   "dependencies": {
     "@tauri-apps/api": "^2.12.4",
-    "purchases-tauri": "0.2.5",
-    "purchases-tauri-ui": "0.2.5"
+    "purchases-tauri": "0.2.6",
+    "purchases-tauri-ui": "0.2.6"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.12.4",

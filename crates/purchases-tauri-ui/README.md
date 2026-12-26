@@ -7,6 +7,6 @@ of the Capacitor plugin, with the same names and shapes. It needs `purchases-tau
 first).
 
 This folder is both the Rust crate (the Tauri plugin, with its Swift and Kotlin code) and the npm package (the
-TypeScript API in `guest-js/`, built to `dist-js/`). See the [repository's README](../../README.md).
+TypeScript API in `guest-js/`, built to `dist-js/`). See the [repository's README](https://github.com/org-408/purchases-tauri#readme).
 
 MIT. Portions are derived from purchases-capacitor, © RevenueCat, Inc. (MIT).

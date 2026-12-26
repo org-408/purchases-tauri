@@ -28,7 +28,7 @@ name.
 - **Checked against upstream.** A test reads the installed Capacitor packages and fails if any of their methods is
   missing from the TypeScript API, the Rust commands, the permissions, the Swift plugin or the Kotlin plugin.
 
-Status: `v0.2.5`, not published to crates.io or npm yet. Tested on the iOS Simulator (iOS 27) and an Android emulator
+Status: `v0.2.6`, an early (0.x) release on crates.io and npm. Tested on the iOS Simulator (iOS 27) and an Android emulator
 (Android 16) with real RevenueCat offerings and Google Play test purchases (see [Testing](#testing)). The browser
 mode has unit tests; its first app is Fabloom's desktop app (macOS, Web Billing sandbox).
 
@@ -48,30 +48,15 @@ purchases-capacitor's web stand-in instead (fixed results, handy for UI tests).
 
 ## Install
 
-Until the packages are published, use the git tag.
-
-```toml
-# src-tauri/Cargo.toml
-[dependencies]
-purchases-tauri = { git = "https://github.com/org-408/purchases-tauri", tag = "v0.2.5" }
-purchases-tauri-ui = { git = "https://github.com/org-408/purchases-tauri", tag = "v0.2.5" } # paywalls / Customer Center
+```sh
+# in src-tauri
+cargo add purchases-tauri purchases-tauri-ui   # -ui: paywalls and the Customer Center
+# TypeScript API
+npm install purchases-tauri purchases-tauri-ui
 ```
 
-```jsonc
-// package.json (pnpm reads a package in a subfolder of a git repository)
-"purchases-tauri": "git+https://github.com/org-408/purchases-tauri.git#v0.2.5&path:/crates/purchases-tauri",
-"purchases-tauri-ui": "git+https://github.com/org-408/purchases-tauri.git#v0.2.5&path:/crates/purchases-tauri-ui"
-```
-
-npm apps (not pnpm) cannot read a package in a subfolder of a git repository (npm ignores `path:` and installs the
-repository root). They read the tag `npm-v…` instead: `scripts/npm-tag.sh` (run by `scripts/tag.sh`) puts the built files of
-`crates/purchases-tauri` at the root of a commit of its own for each release.
-
-```jsonc
-"purchases-tauri": "github:org-408/purchases-tauri#npm-v0.2.5"
-```
-
-Versions up to 0.2.5 are also in GitHub Packages, as `@org-408/purchases-tauri`.
+The git tags work as well: `v0.2.6` for Cargo and pnpm (`…purchases-tauri.git#v0.2.6&path:/crates/purchases-tauri`), and
+`npm-v0.2.6` for npm, which cannot read a package in a subfolder of a git repository.
 
 The built JavaScript (`dist-js/`) is committed, so the npm packages need no build step.
 
