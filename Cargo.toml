@@ -4,7 +4,7 @@ members = ["crates/purchases-tauri", "crates/purchases-tauri-ui"]
 exclude = ["examples/purchase-tester/src-tauri"]
 
 [workspace.package]
-version = "0.2.5"
+version = "0.2.6"
 edition = "2021"
 rust-version = "1.85"
 license = "MIT"
@@ -13,8 +13,8 @@ repository = "https://github.com/org-408/purchases-tauri"
 homepage = "https://github.com/org-408/purchases-tauri"
 keywords = ["tauri", "tauri-plugin", "revenuecat", "in-app-purchase", "subscriptions"]
 categories = ["api-bindings"]
-# Planned for crates.io, not published yet (docs/WORKFLOW.md §3)
-publish = false
+# Publishing is run by hand by the maintainer (docs/WORKFLOW.md §3)
+publish = true
 
 [workspace.dependencies]
 serde = "1"

@@ -17,14 +17,15 @@
 - 版を上げた変更を develop にマージしたセッションが、この機械で `scripts/tag.sh` を打つ。origin/develop の先頭（そのマージのコミット）に annotated tag `v<版>` を付けて push し、続けて `scripts/npm-tag.sh` で npm のアプリ向けの印 `npm-v<版>` を打つ（もうあれば何もしない）。版が揃っていなければ止まる
 - 2026-12-16 から GitHub Actions（`auto-tag.yml`・`publish.yml`・`follow-upstream.yml`）は使わない（従量課金を止めた）。ファイルだけ残して、push・定時では動かないようにしてある
 
-## 3. 公開（まだしない）
+## 3. 公開
 
-- crates.io・npm の名前は `purchases-tauri`・`purchases-tauri-ui`（2026-11-14 に空いていた）。リポジトリも非公開のまま
-- 公開するとき: `Cargo.toml` の `publish = false` を外し、`cargo publish -p purchases-tauri` → `-ui`、`npm publish -w purchases-tauri` → `-ui`。`LICENSE` を各パッケージにも入れる
+- 2026-12-27 に 0.2.6 から crates.io・npm に公開した（名前は `purchases-tauri`・`purchases-tauri-ui`）。リポジトリも公開
+- 版を出すとき: その版の印を取り出し、`cargo publish -p purchases-tauri` → `-ui`、`npm publish -w purchases-tauri` → `-ui`。毎回ユーザーの OK を取る（同じ版は消せない・上書きできない）
+- `LICENSE` は各パッケージにも同じものを置く。直すときは一緒に直す
 
 ## 4. アプリからの参照
 
-[README の Install](../README.md#install)。pnpm のアプリは git の tag（`path:` つき）で、npm のアプリは印 `npm-v<版>` で読む（TECH-NOTES §13。Mnemosyne Loom は v0.2.2 まで GitHub Packages の `@org-408/purchases-tauri` を読んでいて、次に版を上げるときに移る）。private の間は gh の資格情報で読む（Cargo は `.cargo/config.toml` に `[net] git-fetch-with-cli = true`。CI は deploy key。tauri-ai-cli と同じ）。TS は組み立てたもの（`dist-js/`）をコミットに含める。CI で古くないかを見る。
+[README の Install](../README.md#install)。pnpm のアプリは git の tag（`path:` つき）で、npm のアプリは印 `npm-v<版>` で読む（TECH-NOTES §13。Mnemosyne Loom は v0.2.2 まで GitHub Packages の `@org-408/purchases-tauri` を読んでいて、次に版を上げるときに移る）。公開する前は gh の資格情報で読んでいた（Cargo は `.cargo/config.toml` に `[net] git-fetch-with-cli = true`。CI は deploy key。tauri-ai-cli と同じ）。TS は組み立てたもの（`dist-js/`）をコミットに含める。CI で古くないかを見る。
 
 ## 5. 検証
 

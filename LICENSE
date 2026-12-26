@@ -23,11 +23,13 @@ SOFTWARE.
 ---
 
 Portions of this software are derived from purchases-capacitor
-(https://github.com/RevenueCat/purchases-capacitor), licensed as follows:
+(https://github.com/RevenueCat/purchases-capacitor) and react-native-purchases
+(https://github.com/RevenueCat/react-native-purchases), licensed as follows:
 
 MIT License
 
-Copyright (c) 2023 RevenueCat, Inc.
+Copyright (c) 2023 RevenueCat, Inc. (purchases-capacitor)
+Copyright (c) 2023 RevenueCat (react-native-purchases)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
