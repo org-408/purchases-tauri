@@ -274,16 +274,16 @@ export type IOSPaywallPresentationStyle = (typeof IOS_PAYWALL_PRESENTATION_STYLE
 /** @see {@link IOSPaywallPresentationStyle} */
 export declare const IOS_PAYWALL_PRESENTATION_STYLE: {
     /** Presents the paywall in full-screen mode. */
-    readonly FULL_SCREEN: "FULL_SCREEN";
+    readonly FULL_SCREEN: 'FULL_SCREEN';
     /** Presents the paywall as a sheet. This is the default on iOS. */
-    readonly SHEET: "SHEET";
+    readonly SHEET: 'SHEET';
 };
 /** Presentation styles available for paywalls on Android. */
 export type AndroidPaywallPresentationStyle = (typeof ANDROID_PAYWALL_PRESENTATION_STYLE)[keyof typeof ANDROID_PAYWALL_PRESENTATION_STYLE];
 /** @see {@link AndroidPaywallPresentationStyle} */
 export declare const ANDROID_PAYWALL_PRESENTATION_STYLE: {
     /** Presents the paywall in full-screen mode. This is the default on Android. */
-    readonly FULL_SCREEN: "FULL_SCREEN";
+    readonly FULL_SCREEN: 'FULL_SCREEN';
 };
 /**
  * Per-platform configuration for how a paywall is presented.
