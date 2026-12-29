@@ -37,8 +37,8 @@
     "build": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@revenuecat/purchases-js-hybrid-mappings": "22.3.0",
-    "@revenuecat/purchases-typescript-internal-esm": "22.3.0",
+    "@revenuecat/purchases-js-hybrid-mappings": "22.4.0",
+    "@revenuecat/purchases-typescript-internal-esm": "22.4.0",
     "@tauri-apps/api": "^2.12.0"
   }
 }
