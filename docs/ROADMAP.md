@@ -31,6 +31,7 @@
 
 ## 版
 
+- v0.2.7: purchases-capacitor 15.5.2・purchases-hybrid-common 22.4.0（RevenueCat iOS 5.115.1・Android 11.11.1）に追いつく。版の固定の更新だけで、写すコードはない（口・型の変化なし）
 - v0.2.6（T11）: crates.io と npm への最初の公開。`LICENSE` を各パッケージに同梱（コードの変化なし）
 - v0.2.5: purchases-capacitor 15.5.1・purchases-hybrid-common 22.3.0（RevenueCat iOS 5.114.0・Android 11.11.0）に追いつく。版の固定の更新だけで、写すコードはない（口・型の変化なし）
 - v0.2.3（#15）: purchases-capacitor 15.5.0・purchases-hybrid-common 22.2.0（RevenueCat iOS 5.114.0・Android 11.10.1）に追いつく。checkpoint の `paywallPresenter`・`errorDialogFactory`（`setPaywallPresenter`・`setErrorDialogFactory`）・`hasEntitlement`。Android は Amazon の店の部品を明示（TECH-NOTES §14）
