@@ -18,7 +18,7 @@ name.
   [`purchases-hybrid-common`](https://github.com/RevenueCat/purchases-hybrid-common), the layer RevenueCat's Capacitor,
   React Native and Flutter SDKs share, exactly as the Capacitor plugin calls it. Only the bridge differs: Capacitor's
   plugin call is Tauri's `Invoke`, and Rust passes each call through. Always on the latest release of the common layer
-  (now 22.3.0, with RevenueCat iOS 5.114.0 and Android 11.11.0).
+  (now 22.4.0, with RevenueCat iOS 5.115.1 and Android 11.11.1).
 - **One API on every platform, as React Native.** Off iOS and Android (a desktop webview, a plain browser) the same
   `Purchases` answers in react-native-purchases' "browser mode": a port of its browser module buys with RevenueCat's
   [Web Billing](https://www.revenuecat.com/docs/web/web-billing/overview) through RevenueCat's own
@@ -28,7 +28,7 @@ name.
 - **Checked against upstream.** A test reads the installed Capacitor packages and fails if any of their methods is
   missing from the TypeScript API, the Rust commands, the permissions, the Swift plugin or the Kotlin plugin.
 
-Status: `v0.2.6`, an early (0.x) release on crates.io and npm. Tested on the iOS Simulator (iOS 27) and an Android emulator
+Status: `v0.2.7`, an early (0.x) release on crates.io and npm. Tested on the iOS Simulator (iOS 27) and an Android emulator
 (Android 16) with real RevenueCat offerings and Google Play test purchases (see [Testing](#testing)). The browser
 mode has unit tests; its first app is Fabloom's desktop app (macOS, Web Billing sandbox).
 
@@ -55,8 +55,8 @@ cargo add purchases-tauri purchases-tauri-ui   # -ui: paywalls and the Customer 
 npm install purchases-tauri purchases-tauri-ui
 ```
 
-The git tags work as well: `v0.2.6` for Cargo and pnpm (`…purchases-tauri.git#v0.2.6&path:/crates/purchases-tauri`), and
-`npm-v0.2.6` for npm, which cannot read a package in a subfolder of a git repository.
+The git tags work as well: `v0.2.7` for Cargo and pnpm (`…purchases-tauri.git#v0.2.7&path:/crates/purchases-tauri`), and
+`npm-v0.2.7` for npm, which cannot read a package in a subfolder of a git repository.
 
 The built JavaScript (`dist-js/`) is committed, so the npm packages need no build step.
 
