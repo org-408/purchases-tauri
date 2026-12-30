@@ -30,9 +30,22 @@ name.
 
 Status: `v0.2.7`, an early (0.x) release on crates.io and npm. Tested on the iOS Simulator (iOS 27) and an Android emulator
 (Android 16) with real RevenueCat offerings and Google Play test purchases (see [Testing](#testing)). The browser
-mode has unit tests; its first app is Fabloom's desktop app (macOS, Web Billing sandbox).
+mode has unit tests and ships in a released desktop app (see [Apps using it](#apps-using-it)).
 
 This is not an official RevenueCat SDK.
+
+## Apps using it
+
+Both apps are made by us, the maintainers.
+
+| App | Platform | What it uses | Status |
+| --- | --- | --- | --- |
+| [Mnemosyne Loom](https://mnemosyne-loom.app), English learning (site in Japanese) | Desktop | `purchases-tauri`, Web Billing | Released, selling subscriptions |
+| | iOS, Android | `purchases-tauri`, App Store and Google Play | In testing |
+| [Fabloom](https://fabloom-ai.app/en), writing long-form fiction | Desktop | `purchases-tauri`, Web Billing | Public beta, free for now |
+| | iOS, Android | `purchases-tauri`, App Store and Google Play | In testing |
+
+`purchases-tauri-ui` is not in an app yet. Using one of them in yours? Open a pull request that adds it here.
 
 ## Requirements
 
