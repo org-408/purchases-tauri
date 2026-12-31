@@ -20,12 +20,13 @@
 ## 3. 公開
 
 - 2026-12-27 に 0.2.6 から crates.io・npm に公開した（名前は `purchases-tauri`・`purchases-tauri-ui`）。リポジトリも公開
-- 版を出すとき（毎回ユーザーの OK を取る。同じ版は消せない・上書きできない）:
+- 上流の移植で上がった版は、人の手なしで公開まで進む（2026-12-31 ユーザーの決定）。org-408/writer-server が印を打ったあと `release.yml` を `publish=true` で始め、結果をメールで知らせる。落ちたら PR にも理由とやり直し方を書く
+- 手で上げた版を出すとき（毎回ユーザーの OK を取る。同じ版は消せない・上書きできない）:
   1. 印を打つ前に、この機械で `cargo publish --workspace --dry-run`。梱包した中身だけで組み立つかを見る（公開用のワークフローは組み立てをしない）
   2. 印を打ったら空打ち: `gh workflow run release.yml -R org-408/purchases-tauri -f tag=v<版>`
   3. 公開: 同じ命令に `-f publish=true` を足す。もう出ている分は飛ばすので、途中で落ちたらもう一度打てばよい
 - `.github/workflows/release.yml` は Trusted Publishing で出す（トークンを置かない・パスキーの承認が要らない）。試験はしない。2026-12-16 に止めたのは CI で、公開の仕事は対象の外。admob-tauri・purchases-tauri・firebase-tauri で同じ中身なので、直すときは 3 つ一緒に
-- **初回だけ、登録がまだ要る（2026-12-31 の時点で未登録）**。npm は登録してから 2 日以内に 1 回公開しないと無効になるので、次の版の空打ちが通ってから行う。値はどれも Owner `org-408`・Repository `purchases-tauri`・Workflow `release.yml`・Environment は空
+- **初回だけ、登録がまだ要る（2026-12-31 の時点で未登録）**。npm は登録してから 2 日以内に 1 回公開しないと無効になるので、次の版が出たときに行う。登録が無いあいだは、自動の公開は crates.io の鍵を取る段で止まり、何も出ない。登録したら下の 3 を打つ。値はどれも Owner `org-408`・Repository `purchases-tauri`・Workflow `release.yml`・Environment は空
   - npm（`purchases-tauri`・`purchases-tauri-ui` のそれぞれ）: パッケージの Settings → Trusted publishing。Allowed actions で `npm publish` も選ぶ（既定は段階公開だけで、そのままだと落ちる）。本人のパスキーの承認が要る
   - crates.io（`purchases-tauri`・`purchases-tauri-ui` のそれぞれ）: クレートの Settings → Trusted Publishing
   - 登録が済んで 1 回出せたら、この項目を書き直す。登録の前に出すときは、印を取り出して `cargo publish -p <クレート>`・`npm publish -w <パッケージ>`（npm は 1 つずつパスキーの承認）
@@ -48,7 +49,7 @@
 ## 6. RC の新しい版を取り込む（設計図 §4.5）
 
 1. 毎日 9:00（日本時間）に org-408/writer-server（`apps/web/lib/upstream-follow.ts`。GitHub App は org-408-dep-keeper）が develop を取り出して `scripts/follow-upstream.sh` を回す。`scripts/follow-upstream.mjs` が `purchases-hybrid-common` か purchases-capacitor の新しい版を見つけたら、ブランチを push して PR を作る（Swift 2・Gradle 2・TS の型と js mappings・`package.json` の Capacitor 版と `overrides` を同時に。本文に受け口の差分）。PR には CI が付かない。手で回すときは `scripts/follow-upstream.sh`（`--check` なら push も PR もせず、何をするかだけ言う）。2026-12-16 までは `.github/workflows/follow-upstream.yml`
-2. 2026-12-24 から、その PR の移植・マージ・tag・公開は自動。org-408/writer-server（`apps/web/lib/upstream-port/`）が 1 時間ごとに PR を探し、Xcode Cloud の Mac（org-408/kit-port-host）で移植して確かめ、org-408/dep-keeper の決まりと校閲役の AI が判定する。止める理由が無ければ、`Port-Job:` の行を持つコミットを積んで `local-ci` の印を付け、develop にマージして `scripts/tag.sh` を回す（続けて `scripts/npm-tag.sh`）。写すコードが無い版上げでは、こちらの版は上がらず、マージだけして tag は打たない
+2. 2026-12-24 から、その PR の移植・マージ・tag・公開は自動。org-408/writer-server（`apps/web/lib/upstream-port/`）が 1 時間ごとに PR を探し、Xcode Cloud の Mac（org-408/kit-port-host）で移植して確かめ、org-408/dep-keeper の決まりと校閲役の AI が判定する。止める理由が無ければ、`Port-Job:` の行を持つコミットを積んで `local-ci` の印を付け、develop にマージして `scripts/tag.sh` を回す（続けて `scripts/npm-tag.sh`）。そのあと crates.io・npm に公開する（§3）。写すコードが無い版上げでは、こちらの版は上がらず、マージだけして tag は打たない
    - 確かめが落ちた・決まりか校閲役が止めた・途中で develop が進んだときは、PR を開いたまま、理由をコメントとメールで知らせる。そのときは下の 3〜5 を手で行い、マージの前にそのブランチで手元 CI（`/ci-local`）を回す（受け口の Swift を変えたら手元で iOS を組む）
    - bot 以外のコミットがある PR には手を出さない。人が引き取るときは、そのブランチに push する
 3. 口が増えた・消えたら `apiParity` が落ちる。**設定の引数が増えたのは落ちない**ので、差分を読む

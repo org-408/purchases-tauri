@@ -216,4 +216,4 @@ RevenueCat の iOS / Android の SDK の版は、PHC の版ごとに決まる。
 
 ## 9. 確かめ
 
-`bash scripts/port-checks.sh`。中身は `.github/workflows/ci.yml` と同じ（npm・cargo・iOS と Android の組み立て・gradle の試験・Swift の試験）。
+`bash scripts/port-checks.sh`。中身は `.github/workflows/ci.yml` と同じもの（npm・cargo・iOS と Android の組み立て・gradle の試験・Swift の試験）と、公開用の梱包の確認（`cargo-package`）。
