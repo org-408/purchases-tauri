@@ -15,12 +15,21 @@
 - `vX.Y.Z`。公開するまでは `v0.x.y`。壊れる変更は x、直しと足しは y
 - `Cargo.toml`（`workspace.package.version`）・3 つの `package.json`・Swift と Kotlin の `platformVersion`（`PurchasesPlugin.swift`・`PurchasesPlugin.kt`。RC に伝える版）を同じにする。`__tests__/apiParity.test.ts` が見る
 - 版を上げた変更を develop にマージしたセッションが、この機械で `scripts/tag.sh` を打つ。origin/develop の先頭（そのマージのコミット）に annotated tag `v<版>` を付けて push し、続けて `scripts/npm-tag.sh` で npm のアプリ向けの印 `npm-v<版>` を打つ（もうあれば何もしない）。版が揃っていなければ止まる
-- 2026-12-16 から GitHub Actions（`auto-tag.yml`・`publish.yml`・`follow-upstream.yml`）は使わない（従量課金を止めた）。ファイルだけ残して、push・定時では動かないようにしてある
+- 2026-12-16 から GitHub Actions（`auto-tag.yml`・`publish.yml`・`follow-upstream.yml`）は使わない（従量課金を止めた）。ファイルだけ残して、push・定時では動かないようにしてある。crates.io・npm への公開（`release.yml`。§3）だけは GitHub Actions で行う
 
 ## 3. 公開
 
 - 2026-12-27 に 0.2.6 から crates.io・npm に公開した（名前は `purchases-tauri`・`purchases-tauri-ui`）。リポジトリも公開
-- 版を出すとき: その版の印を取り出し、`cargo publish -p purchases-tauri` → `-ui`、`npm publish -w purchases-tauri` → `-ui`。毎回ユーザーの OK を取る（同じ版は消せない・上書きできない）
+- 版を出すとき（毎回ユーザーの OK を取る。同じ版は消せない・上書きできない）:
+  1. 印を打つ前に、この機械で `cargo publish --workspace --dry-run`。梱包した中身だけで組み立つかを見る（公開用のワークフローは組み立てをしない）
+  2. 印を打ったら空打ち: `gh workflow run release.yml -R org-408/purchases-tauri -f tag=v<版>`
+  3. 公開: 同じ命令に `-f publish=true` を足す。もう出ている分は飛ばすので、途中で落ちたらもう一度打てばよい
+- `.github/workflows/release.yml` は Trusted Publishing で出す（トークンを置かない・パスキーの承認が要らない）。試験はしない。2026-12-16 に止めたのは CI で、公開の仕事は対象の外。admob-tauri・purchases-tauri・firebase-tauri で同じ中身なので、直すときは 3 つ一緒に
+- **初回だけ、登録がまだ要る（2026-12-31 の時点で未登録）**。npm は登録してから 2 日以内に 1 回公開しないと無効になるので、次の版の空打ちが通ってから行う。値はどれも Owner `org-408`・Repository `purchases-tauri`・Workflow `release.yml`・Environment は空
+  - npm（`purchases-tauri`・`purchases-tauri-ui` のそれぞれ）: パッケージの Settings → Trusted publishing。Allowed actions で `npm publish` も選ぶ（既定は段階公開だけで、そのままだと落ちる）。本人のパスキーの承認が要る
+  - crates.io（`purchases-tauri`・`purchases-tauri-ui` のそれぞれ）: クレートの Settings → Trusted Publishing
+  - 登録が済んで 1 回出せたら、この項目を書き直す。登録の前に出すときは、印を取り出して `cargo publish -p <クレート>`・`npm publish -w <パッケージ>`（npm は 1 つずつパスキーの承認）
+- `publish.yml` は別のもの（GitHub Packages の `@org-408/purchases-tauri` 向け。使っていない）
 - `LICENSE` は各パッケージにも同じものを置く。直すときは一緒に直す
 
 ## 4. アプリからの参照
