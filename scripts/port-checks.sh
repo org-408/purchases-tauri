@@ -73,6 +73,9 @@ step npm-verify npm run verify
 step cargo-fmt cargo fmt --all --check
 step cargo-clippy cargo clippy --workspace --all-targets -- -D warnings
 step cargo-test cargo test --workspace
+# 梱包した中身だけで組み立つ。このあと人の手なしで公開まで進むので、ここで見る（release.yml は組み立てをしない）。
+# --allow-dirty: 移植はコミットの前に確かめる
+step cargo-package cargo publish --workspace --dry-run --locked --allow-dirty
 # Swift のプラグインが組める（Tauri の Swift パッケージ ios/.tauri もここでできる。swift-test の前に要る）
 step swift-ios env "IPHONEOS_DEPLOYMENT_TARGET=${IOS_TARGET}" cargo check --workspace --target aarch64-apple-ios-sim
 # Tauri の Android ライブラリ android/.tauri がここでできる（gradle の前に要る）
