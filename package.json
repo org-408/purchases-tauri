@@ -1,6 +1,6 @@
 {
   "name": "purchases-tauri-workspace",
-  "version": "0.2.7",
+  "version": "0.2.8",
   "private": true,
   "description": "purchases-tauri and purchases-tauri-ui: RevenueCat's Capacitor plugins ported to Tauri 2",
   "license": "MIT",
@@ -31,6 +31,6 @@
     "vitest": "^5.1.2"
   },
   "overrides": {
-    "@revenuecat/purchases-typescript-internal-esm": "22.4.0"
+    "@revenuecat/purchases-typescript-internal-esm": "22.5.0"
   }
 }
